@@ -5,6 +5,7 @@ import {
   formatDayLabel,
   formatMonthLabel,
   formatWeekday,
+  getCalendarWeeks,
   getMonthDays,
   isSameDay,
   toISODate,
@@ -79,5 +80,45 @@ describe("formatDayLabel", () => {
 describe("formatMonthLabel", () => {
   it("formats as 'Month YYYY'", () => {
     expect(formatMonthLabel(new Date(2026, 6, 1))).toBe("July 2026");
+  });
+});
+
+describe("getCalendarWeeks", () => {
+  it("pads the first week with leading nulls up to the month's starting weekday", () => {
+    const weeks = getCalendarWeeks(2026, 6); // July 2026 starts on a Wednesday
+    expect(weeks[0]).toEqual([
+      null,
+      null,
+      null,
+      new Date(2026, 6, 1),
+      new Date(2026, 6, 2),
+      new Date(2026, 6, 3),
+      new Date(2026, 6, 4),
+    ]);
+  });
+
+  it("pads the last week with trailing nulls after the month's last day", () => {
+    const weeks = getCalendarWeeks(2026, 6);
+    const lastWeek = weeks[weeks.length - 1];
+    expect(lastWeek).toEqual([
+      new Date(2026, 6, 26),
+      new Date(2026, 6, 27),
+      new Date(2026, 6, 28),
+      new Date(2026, 6, 29),
+      new Date(2026, 6, 30),
+      new Date(2026, 6, 31),
+      null,
+    ]);
+  });
+
+  it("every week has exactly 7 cells", () => {
+    const weeks = getCalendarWeeks(2026, 6);
+    expect(weeks.every((week) => week.length === 7)).toBe(true);
+  });
+
+  it("contains every day of the month exactly once", () => {
+    const weeks = getCalendarWeeks(2026, 6);
+    const flat = weeks.flat().filter((cell): cell is Date => cell !== null);
+    expect(flat).toHaveLength(31);
   });
 });

@@ -20,6 +20,23 @@ export function getMonthDays(year: number, month: number): Date[] {
   return Array.from({ length: daysInMonth }, (_, index) => new Date(year, month, index + 1));
 }
 
+export function getCalendarWeeks(year: number, month: number): (Date | null)[][] {
+  const days = getMonthDays(year, month);
+  const leadingBlanks = days[0].getDay();
+  const cells: (Date | null)[] = [
+    ...Array.from({ length: leadingBlanks }, () => null),
+    ...days,
+  ];
+  while (cells.length % 7 !== 0) {
+    cells.push(null);
+  }
+  const weeks: (Date | null)[][] = [];
+  for (let i = 0; i < cells.length; i += 7) {
+    weeks.push(cells.slice(i, i + 7));
+  }
+  return weeks;
+}
+
 export function isSameDay(a: Date, b: Date): boolean {
   return toISODate(a) === toISODate(b);
 }
