@@ -760,8 +760,9 @@ export function EntryRowActions({ date, entry, onMigrate, onDelete }: EntryRowAc
             </Button>
             <Button
               type="button"
-              variant="destructive"
+              variant="ghost"
               size="sm"
+              className="font-bold"
               onClick={() => {
                 onDelete(entry.id);
                 setDeleteOpen(false);
