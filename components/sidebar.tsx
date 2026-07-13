@@ -8,7 +8,6 @@ import {
   CalendarRange,
   Layers,
   PanelLeft,
-  SunDim,
   type LucideIcon,
 } from "lucide-react";
 
@@ -26,8 +25,7 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { label: "Index", href: "#", icon: BookMarked },
   { label: "Future Log", href: "#", icon: CalendarRange },
-  { label: "Monthly Log", href: "#", icon: CalendarDays },
-  { label: "Today", href: "/", icon: SunDim },
+  { label: "Monthly/Daily Log", href: "/", icon: CalendarDays },
   { label: "Collections", href: "#", icon: Layers },
 ];
 
@@ -67,7 +65,7 @@ export function Sidebar() {
         <nav className="flex flex-col gap-0.5 p-2">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
-            const active = item.label === "Today";
+            const active = item.label === "Monthly/Daily Log";
             return (
               <Tooltip key={item.label}>
                 <TooltipTrigger asChild>

@@ -1,13 +1,19 @@
-import { ContentHeader } from "@/components/content-header";
-import { EntryList } from "@/components/entry-list";
-import { todayEntries } from "@/lib/entries";
+"use client";
 
-export default function TodayPage() {
+import { useState } from "react";
+import { ContentHeader } from "@/components/content-header";
+import { MonthlyCarousel } from "@/components/monthly-daily/monthly-carousel";
+import { DailyCarousel } from "@/components/monthly-daily/daily-carousel";
+
+export default function MonthlyDailyLogPage() {
+  const [currentDay, setCurrentDay] = useState(() => new Date());
+
   return (
     <main className="flex flex-1 flex-col overflow-hidden">
-      <ContentHeader title="Today" subtitle="Fri, Jul 12" />
-      <div className="flex-1 overflow-y-auto px-6 py-4">
-        <EntryList entries={todayEntries} />
+      <ContentHeader title="Monthly/Daily Log" />
+      <div className="flex flex-1 overflow-hidden">
+        <MonthlyCarousel selectedDay={currentDay} onSelectDay={setCurrentDay} />
+        <DailyCarousel currentDay={currentDay} onChangeDay={setCurrentDay} />
       </div>
     </main>
   );
