@@ -506,6 +506,12 @@ interface DailyCarouselProps {
   onChangeDay: (date: Date) => void;
 }
 
+const slideVariants = {
+  enter: (direction: number) => ({ y: direction >= 0 ? 24 : -24, opacity: 0 }),
+  center: { y: 0, opacity: 1 },
+  exit: (direction: number) => ({ y: direction >= 0 ? -24 : 24, opacity: 0 }),
+};
+
 export function DailyCarousel({ currentDay, onChangeDay }: DailyCarouselProps) {
   const contentRef = useRef<HTMLDivElement>(null);
   const lockedRef = useRef(false);
@@ -550,12 +556,14 @@ export function DailyCarousel({ currentDay, onChangeDay }: DailyCarouselProps) {
         onClick={() => goTo(-1)}
       />
       <div ref={contentRef} onWheel={handleWheel} className="flex-1 overflow-y-auto px-6 py-4">
-        <AnimatePresence initial={false} mode="popLayout">
+        <AnimatePresence initial={false} custom={directionRef.current} mode="popLayout">
           <motion.div
             key={toISODate(currentDay)}
-            initial={{ y: directionRef.current >= 0 ? 24 : -24, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: directionRef.current >= 0 ? -24 : 24, opacity: 0 }}
+            custom={directionRef.current}
+            variants={slideVariants}
+            initial="enter"
+            animate="center"
+            exit="exit"
             transition={{ duration: 0.2 }}
           >
             <div className="label-sm mb-2">
@@ -579,6 +587,8 @@ export function DailyCarousel({ currentDay, onChangeDay }: DailyCarouselProps) {
   );
 }
 ```
+
+**Note:** the `initial`/`animate`/`exit` transitions use named variants (`slideVariants`) with a `custom` prop passed to both `AnimatePresence` and the `motion.div`, rather than inline objects computed from `directionRef.current` directly. This matters specifically for the *exit* animation: when a keyed child is removed, Motion animates it out using props resolved at removal time, not the child's last-rendered closure — a plain inline object would capture a stale `directionRef.current` value and could animate the wrong direction on a quick direction reversal. Motion's `custom` prop mechanism is designed exactly for this: `AnimatePresence`'s `custom` value is what an *exiting* child's variant functions receive, so it always reflects the direction current at the moment of removal.
 
 - [ ] **Step 2: Verify it compiles**
 
@@ -632,6 +642,12 @@ function startOfMonth(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), 1);
 }
 
+const slideVariants = {
+  enter: (direction: number) => ({ y: direction >= 0 ? 24 : -24, opacity: 0 }),
+  center: { y: 0, opacity: 1 },
+  exit: (direction: number) => ({ y: direction >= 0 ? -24 : 24, opacity: 0 }),
+};
+
 export function MonthlyCarousel({ selectedDay, onSelectDay }: MonthlyCarouselProps) {
   const [currentMonth, setCurrentMonth] = useState(() => startOfMonth(new Date()));
   const contentRef = useRef<HTMLDivElement>(null);
@@ -676,12 +692,14 @@ export function MonthlyCarousel({ selectedDay, onSelectDay }: MonthlyCarouselPro
         onClick={() => goTo(-1)}
       />
       <div ref={contentRef} onWheel={handleWheel} className="flex-1 overflow-y-auto px-4 py-3">
-        <AnimatePresence initial={false} mode="popLayout">
+        <AnimatePresence initial={false} custom={directionRef.current} mode="popLayout">
           <motion.div
             key={toISODate(currentMonth)}
-            initial={{ y: directionRef.current >= 0 ? 24 : -24, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: directionRef.current >= 0 ? -24 : 24, opacity: 0 }}
+            custom={directionRef.current}
+            variants={slideVariants}
+            initial="enter"
+            animate="center"
+            exit="exit"
             transition={{ duration: 0.2 }}
           >
             <div className="label-sm mb-2">{formatMonthLabel(currentMonth)}</div>
@@ -708,6 +726,8 @@ export function MonthlyCarousel({ selectedDay, onSelectDay }: MonthlyCarouselPro
   );
 }
 ```
+
+**Note:** same `slideVariants` + `custom` prop pattern as `DailyCarousel` (Task 5) — see that task's note for why the exit animation needs the `custom` mechanism rather than a plain inline object computed from `directionRef.current`.
 
 - [ ] **Step 2: Verify it compiles**
 
