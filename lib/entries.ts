@@ -1,4 +1,4 @@
-import { addDays, toISODate } from "@/lib/date";
+import { toISODate } from "@/lib/date";
 
 export type EntryType = "task" | "event" | "note";
 export type EntryStatus = "open" | "done" | "migrated";
@@ -8,30 +8,110 @@ export interface Entry {
   type: EntryType;
   status?: EntryStatus;
   text: string;
+  time?: string;
 }
 
-export function buildPlaceholderEntries(today: Date = new Date()): Record<string, Entry[]> {
-  const entries: Record<string, Entry[]> = {};
+export type EntriesByDate = Record<string, Entry[]>;
 
-  entries[toISODate(addDays(today, -1))] = [
-    { id: "1", type: "note", text: "Idea: weekly review page" },
-  ];
-  entries[toISODate(today)] = [
-    { id: "2", type: "task", text: "Finish design spec" },
-    { id: "3", type: "task", status: "done", text: "Buy notebook" },
-  ];
-  entries[toISODate(addDays(today, 1))] = [
-    { id: "4", type: "event", text: "Dentist @ 3pm" },
-  ];
-  entries[toISODate(addDays(today, 3))] = [
-    { id: "5", type: "task", status: "migrated", text: "Call accountant" },
-  ];
-
-  return entries;
+export interface NewEntryInput {
+  type: EntryType;
+  text: string;
+  time?: string;
 }
 
-export const entriesByDate: Record<string, Entry[]> = buildPlaceholderEntries();
+export function getEntriesForDate(data: EntriesByDate, date: Date): Entry[] {
+  return data[toISODate(date)] ?? [];
+}
 
-export function getEntriesForDate(date: Date): Entry[] {
-  return entriesByDate[toISODate(date)] ?? [];
+export function addEntry(data: EntriesByDate, date: Date, input: NewEntryInput): EntriesByDate {
+  const key = toISODate(date);
+  const entry: Entry = {
+    id: crypto.randomUUID(),
+    type: input.type,
+    text: input.text,
+    ...(input.time ? { time: input.time } : {}),
+    ...(input.type === "task" ? { status: "open" as const } : {}),
+  };
+  const existing = data[key] ?? [];
+  return { ...data, [key]: [...existing, entry] };
+}
+
+function updateEntryInDate(
+  data: EntriesByDate,
+  date: Date,
+  id: string,
+  update: (entry: Entry) => Entry
+): EntriesByDate {
+  const key = toISODate(date);
+  const existing = data[key];
+  if (!existing) return data;
+  return {
+    ...data,
+    [key]: existing.map((entry) => (entry.id === id ? update(entry) : entry)),
+  };
+}
+
+export function updateEntryText(
+  data: EntriesByDate,
+  date: Date,
+  id: string,
+  text: string
+): EntriesByDate {
+  return updateEntryInDate(data, date, id, (entry) => ({ ...entry, text }));
+}
+
+export function updateEntryTime(
+  data: EntriesByDate,
+  date: Date,
+  id: string,
+  time: string | undefined
+): EntriesByDate {
+  return updateEntryInDate(data, date, id, (entry) => {
+    const next = { ...entry };
+    if (time) {
+      next.time = time;
+    } else {
+      delete next.time;
+    }
+    return next;
+  });
+}
+
+export function toggleDone(data: EntriesByDate, date: Date, id: string): EntriesByDate {
+  return updateEntryInDate(data, date, id, (entry) => {
+    if (entry.type !== "task" || entry.status === "migrated") return entry;
+    return { ...entry, status: entry.status === "done" ? "open" : "done" };
+  });
+}
+
+export function migrateEntry(
+  data: EntriesByDate,
+  fromDate: Date,
+  id: string,
+  toDate: Date
+): EntriesByDate {
+  const fromKey = toISODate(fromDate);
+  const source = data[fromKey];
+  const original = source?.find((entry) => entry.id === id);
+  if (!original || original.type !== "task" || original.status === "migrated") {
+    return data;
+  }
+
+  const migratedOriginal: Entry = { ...original, status: "migrated" };
+  const afterFrom: EntriesByDate = {
+    ...data,
+    [fromKey]: source.map((entry) => (entry.id === id ? migratedOriginal : entry)),
+  };
+
+  const toKey = toISODate(toDate);
+  const copy: Entry = { ...original, id: crypto.randomUUID(), status: "open" };
+  const existingTarget = afterFrom[toKey] ?? [];
+  return { ...afterFrom, [toKey]: [...existingTarget, copy] };
+}
+
+export function deleteEntry(data: EntriesByDate, date: Date, id: string): EntriesByDate {
+  const key = toISODate(date);
+  const existing = data[key];
+  if (!existing) return data;
+  return { ...data, [key]: existing.filter((entry) => entry.id !== id) };
 }
