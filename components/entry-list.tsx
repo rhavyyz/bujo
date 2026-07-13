@@ -122,7 +122,12 @@ function EntryRow({
         <span
           role="button"
           tabIndex={editable ? 0 : -1}
-          onClick={() => editable && setEditing(true)}
+          onClick={() => {
+            if (!editable) return;
+            setDraftText(entry.text);
+            setDraftTime(entry.time ?? "");
+            setEditing(true);
+          }}
           className={cn(
             "min-w-0 flex-1",
             entry.status === "done" && "text-muted-foreground line-through",
