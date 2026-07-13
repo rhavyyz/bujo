@@ -129,7 +129,7 @@ function EntryRow({
             setEditing(true);
           }}
           className={cn(
-            "min-w-0 flex-1",
+            "min-w-0 flex-1 whitespace-pre-wrap break-words",
             entry.status === "done" && "text-muted-foreground line-through",
             editable && "cursor-text"
           )}

@@ -7,7 +7,11 @@ export function loadEntries(): EntriesByDate {
   const raw = window.localStorage.getItem(STORAGE_KEY);
   if (!raw) return {};
   try {
-    return JSON.parse(raw) as EntriesByDate;
+    const parsed = JSON.parse(raw);
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+      return {};
+    }
+    return parsed as EntriesByDate;
   } catch {
     return {};
   }
