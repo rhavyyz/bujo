@@ -9,13 +9,14 @@ import {
   isSameDay,
   toISODate,
 } from "@/lib/date";
-import { getEntriesForDate } from "@/lib/entries";
+import type { Entry } from "@/lib/entries";
 import { MonthDayRow } from "@/components/monthly-daily/month-day-row";
 import { PeekLabel } from "@/components/monthly-daily/peek-label";
 
 interface MonthlyCarouselProps {
   selectedDay: Date;
   onSelectDay: (date: Date) => void;
+  getEntriesForDate: (date: Date) => Entry[];
 }
 
 function startOfMonth(date: Date): Date {
@@ -28,7 +29,7 @@ const slideVariants = {
   exit: (direction: number) => ({ y: direction >= 0 ? -24 : 24, opacity: 0 }),
 };
 
-export function MonthlyCarousel({ selectedDay, onSelectDay }: MonthlyCarouselProps) {
+export function MonthlyCarousel({ selectedDay, onSelectDay, getEntriesForDate }: MonthlyCarouselProps) {
   const [currentMonth, setCurrentMonth] = useState(() => startOfMonth(new Date()));
   const contentRef = useRef<HTMLDivElement>(null);
   const lockedRef = useRef(false);

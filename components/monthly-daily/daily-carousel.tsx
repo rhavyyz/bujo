@@ -3,13 +3,21 @@
 import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { addDays, formatDayLabel, isSameDay, toISODate } from "@/lib/date";
-import { getEntriesForDate } from "@/lib/entries";
+import type { Entry, NewEntryInput } from "@/lib/entries";
 import { EntryList } from "@/components/entry-list";
+import { AddEntryRow } from "@/components/monthly-daily/add-entry-row";
 import { PeekLabel } from "@/components/monthly-daily/peek-label";
 
 interface DailyCarouselProps {
   currentDay: Date;
   onChangeDay: (date: Date) => void;
+  getEntriesForDate: (date: Date) => Entry[];
+  onAddEntry: (date: Date, input: NewEntryInput) => void;
+  onUpdateText: (date: Date, id: string, text: string) => void;
+  onUpdateTime: (date: Date, id: string, time: string | undefined) => void;
+  onToggleDone: (date: Date, id: string) => void;
+  onMigrate: (date: Date, id: string, toDate: Date) => void;
+  onDelete: (date: Date, id: string) => void;
 }
 
 const slideVariants = {
@@ -18,7 +26,17 @@ const slideVariants = {
   exit: (direction: number) => ({ y: direction >= 0 ? -24 : 24, opacity: 0 }),
 };
 
-export function DailyCarousel({ currentDay, onChangeDay }: DailyCarouselProps) {
+export function DailyCarousel({
+  currentDay,
+  onChangeDay,
+  getEntriesForDate,
+  onAddEntry,
+  onUpdateText,
+  onUpdateTime,
+  onToggleDone,
+  onMigrate,
+  onDelete,
+}: DailyCarouselProps) {
   const contentRef = useRef<HTMLDivElement>(null);
   const lockedRef = useRef(false);
   const [direction, setDirection] = useState(0);
@@ -77,10 +95,19 @@ export function DailyCarousel({ currentDay, onChangeDay }: DailyCarouselProps) {
               {isSameDay(currentDay, today) ? " · Today" : ""}
             </div>
             {entries.length > 0 ? (
-              <EntryList entries={entries} />
+              <EntryList
+                date={currentDay}
+                entries={entries}
+                onToggleDone={(id) => onToggleDone(currentDay, id)}
+                onUpdateText={(id, text) => onUpdateText(currentDay, id, text)}
+                onUpdateTime={(id, time) => onUpdateTime(currentDay, id, time)}
+                onMigrate={(id, toDate) => onMigrate(currentDay, id, toDate)}
+                onDelete={(id) => onDelete(currentDay, id)}
+              />
             ) : (
               <p className="text-text-tertiary">no entries</p>
             )}
+            <AddEntryRow onAdd={(input) => onAddEntry(currentDay, input)} />
           </motion.div>
         </AnimatePresence>
       </div>
