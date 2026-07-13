@@ -12,6 +12,12 @@ interface DailyCarouselProps {
   onChangeDay: (date: Date) => void;
 }
 
+const slideVariants = {
+  enter: (direction: number) => ({ y: direction >= 0 ? 24 : -24, opacity: 0 }),
+  center: { y: 0, opacity: 1 },
+  exit: (direction: number) => ({ y: direction >= 0 ? -24 : 24, opacity: 0 }),
+};
+
 export function DailyCarousel({ currentDay, onChangeDay }: DailyCarouselProps) {
   const contentRef = useRef<HTMLDivElement>(null);
   const lockedRef = useRef(false);
@@ -56,12 +62,14 @@ export function DailyCarousel({ currentDay, onChangeDay }: DailyCarouselProps) {
         onClick={() => goTo(-1)}
       />
       <div ref={contentRef} onWheel={handleWheel} className="flex-1 overflow-y-auto px-6 py-4">
-        <AnimatePresence initial={false} mode="popLayout">
+        <AnimatePresence initial={false} custom={directionRef.current} mode="popLayout">
           <motion.div
             key={toISODate(currentDay)}
-            initial={{ y: directionRef.current >= 0 ? 24 : -24, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: directionRef.current >= 0 ? -24 : 24, opacity: 0 }}
+            custom={directionRef.current}
+            variants={slideVariants}
+            initial="enter"
+            animate="center"
+            exit="exit"
             transition={{ duration: 0.2 }}
           >
             <div className="label-sm mb-2">
