@@ -1,3 +1,5 @@
+import { addDays, toISODate } from "@/lib/date";
+
 export type EntryType = "task" | "event" | "note";
 export type EntryStatus = "open" | "done" | "migrated";
 
@@ -8,10 +10,28 @@ export interface Entry {
   text: string;
 }
 
-export const todayEntries: Entry[] = [
-  { id: "1", type: "task", text: "Finish design spec" },
-  { id: "2", type: "task", status: "done", text: "Buy notebook" },
-  { id: "3", type: "event", text: "Dentist @ 3pm" },
-  { id: "4", type: "note", text: "Idea: weekly review page" },
-  { id: "5", type: "task", status: "migrated", text: "Call accountant" },
-];
+export function buildPlaceholderEntries(today: Date = new Date()): Record<string, Entry[]> {
+  const entries: Record<string, Entry[]> = {};
+
+  entries[toISODate(addDays(today, -1))] = [
+    { id: "1", type: "note", text: "Idea: weekly review page" },
+  ];
+  entries[toISODate(today)] = [
+    { id: "2", type: "task", text: "Finish design spec" },
+    { id: "3", type: "task", status: "done", text: "Buy notebook" },
+  ];
+  entries[toISODate(addDays(today, 1))] = [
+    { id: "4", type: "event", text: "Dentist @ 3pm" },
+  ];
+  entries[toISODate(addDays(today, 3))] = [
+    { id: "5", type: "task", status: "migrated", text: "Call accountant" },
+  ];
+
+  return entries;
+}
+
+export const entriesByDate: Record<string, Entry[]> = buildPlaceholderEntries();
+
+export function getEntriesForDate(date: Date): Entry[] {
+  return entriesByDate[toISODate(date)] ?? [];
+}
