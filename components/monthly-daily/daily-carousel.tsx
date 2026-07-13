@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { addDays, formatDayLabel, isSameDay, toISODate } from "@/lib/date";
 import type { Entry, NewEntryInput } from "@/lib/entries";
@@ -45,6 +45,19 @@ export function DailyCarousel({
   const nextDay = addDays(currentDay, 1);
   const entries = getEntriesForDate(currentDay);
   const today = new Date();
+
+  // Land at the far edge of the new day so scrolling feels continuous:
+  // arriving from the next day (scrolled down into it) starts at its top,
+  // arriving from the previous day (scrolled up into it) starts at its bottom.
+  useLayoutEffect(() => {
+    const el = contentRef.current;
+    if (!el) return;
+    if (direction < 0) {
+      el.scrollTop = el.scrollHeight - el.clientHeight;
+    } else {
+      el.scrollTop = 0;
+    }
+  }, [currentDay, direction]);
 
   function goTo(delta: -1 | 1) {
     if (lockedRef.current) return;
