@@ -10,7 +10,27 @@ function glyphFor(entry: Entry): string {
   return "—";
 }
 
-export function EntryGlyph({ entry }: { entry: Entry }) {
+interface EntryGlyphProps {
+  entry: Entry;
+  onToggleDone?: () => void;
+}
+
+export function EntryGlyph({ entry, onToggleDone }: EntryGlyphProps) {
+  const clickable = entry.type === "task" && entry.status !== "migrated" && onToggleDone;
+
+  if (clickable) {
+    return (
+      <button
+        type="button"
+        onClick={onToggleDone}
+        aria-label={entry.status === "done" ? "Mark as open" : "Mark as done"}
+        className="inline-block w-4 shrink-0 text-center text-text-tertiary hover:text-foreground"
+      >
+        {glyphFor(entry)}
+      </button>
+    );
+  }
+
   return (
     <span aria-hidden className="inline-block w-4 shrink-0 text-center text-text-tertiary">
       {glyphFor(entry)}

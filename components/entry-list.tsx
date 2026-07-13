@@ -1,21 +1,140 @@
+"use client";
+
+import { useState, type KeyboardEvent } from "react";
 import { cn } from "@/lib/utils";
 import type { Entry } from "@/lib/entries";
 import { EntryGlyph } from "@/components/entry-glyph";
+import { EntryRowActions } from "@/components/monthly-daily/entry-row-actions";
 
-export function EntryList({ entries }: { entries: Entry[] }) {
+interface EntryListProps {
+  date: Date;
+  entries: Entry[];
+  onToggleDone: (id: string) => void;
+  onUpdateText: (id: string, text: string) => void;
+  onUpdateTime: (id: string, time: string | undefined) => void;
+  onMigrate: (id: string, toDate: Date) => void;
+  onDelete: (id: string) => void;
+}
+
+export function EntryList({
+  date,
+  entries,
+  onToggleDone,
+  onUpdateText,
+  onUpdateTime,
+  onMigrate,
+  onDelete,
+}: EntryListProps) {
   return (
     <ul className="flex flex-col gap-1">
       {entries.map((entry) => (
-        <li key={entry.id} className="flex items-baseline gap-2 px-1 py-0.5">
-          <EntryGlyph entry={entry} />
-          <span className={cn(entry.status === "done" && "text-muted-foreground line-through")}>
-            {entry.text}
-          </span>
-          {entry.status === "migrated" && (
-            <span className="text-text-tertiary">(migrated)</span>
-          )}
-        </li>
+        <EntryRow
+          key={entry.id}
+          date={date}
+          entry={entry}
+          onToggleDone={() => onToggleDone(entry.id)}
+          onUpdateText={(text) => onUpdateText(entry.id, text)}
+          onUpdateTime={(time) => onUpdateTime(entry.id, time)}
+          onMigrate={onMigrate}
+          onDelete={onDelete}
+        />
       ))}
     </ul>
+  );
+}
+
+interface EntryRowProps {
+  date: Date;
+  entry: Entry;
+  onToggleDone: () => void;
+  onUpdateText: (text: string) => void;
+  onUpdateTime: (time: string | undefined) => void;
+  onMigrate: (id: string, toDate: Date) => void;
+  onDelete: (id: string) => void;
+}
+
+function EntryRow({
+  date,
+  entry,
+  onToggleDone,
+  onUpdateText,
+  onUpdateTime,
+  onMigrate,
+  onDelete,
+}: EntryRowProps) {
+  const [editing, setEditing] = useState(false);
+  const [draftText, setDraftText] = useState(entry.text);
+  const [draftTime, setDraftTime] = useState(entry.time ?? "");
+  const editable = entry.status !== "migrated";
+
+  function commit() {
+    const trimmed = draftText.trim();
+    if (trimmed) onUpdateText(trimmed);
+    onUpdateTime(draftTime || undefined);
+    setEditing(false);
+  }
+
+  function cancel() {
+    setDraftText(entry.text);
+    setDraftTime(entry.time ?? "");
+    setEditing(false);
+  }
+
+  function handleFieldKeyDown(event: KeyboardEvent) {
+    if (event.key === "Enter" && event.ctrlKey) {
+      event.preventDefault();
+      commit();
+    }
+    if (event.key === "Escape") {
+      cancel();
+    }
+  }
+
+  return (
+    <li className="group flex items-baseline gap-2 px-1 py-0.5">
+      <EntryGlyph entry={entry} onToggleDone={onToggleDone} />
+      {editing ? (
+        <span
+          className="flex min-w-0 flex-1 items-center gap-2"
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+              commit();
+            }
+          }}
+        >
+          <textarea
+            autoFocus
+            rows={1}
+            value={draftText}
+            onChange={(event) => setDraftText(event.target.value)}
+            onKeyDown={handleFieldKeyDown}
+            className="min-w-0 flex-1 resize-none border-none bg-transparent outline-none"
+          />
+          <input
+            type="time"
+            value={draftTime}
+            onChange={(event) => setDraftTime(event.target.value)}
+            onKeyDown={handleFieldKeyDown}
+            className="shrink-0 rounded-md border border-border bg-transparent px-1 py-0.5 text-[11px] text-text-tertiary"
+          />
+        </span>
+      ) : (
+        <span
+          role="button"
+          tabIndex={editable ? 0 : -1}
+          onClick={() => editable && setEditing(true)}
+          className={cn(
+            "min-w-0 flex-1",
+            entry.status === "done" && "text-muted-foreground line-through",
+            editable && "cursor-text"
+          )}
+        >
+          {entry.time && <span className="mr-2 text-text-tertiary">{entry.time}</span>}
+          {entry.text}
+        </span>
+      )}
+      {entry.status === "migrated" && <span className="text-text-tertiary">(migrated)</span>}
+      <EntryRowActions date={date} entry={entry} onMigrate={onMigrate} onDelete={onDelete} />
+    </li>
   );
 }
