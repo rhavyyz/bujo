@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   addMonths,
@@ -37,6 +37,19 @@ export function MonthlyCarousel({ selectedDay, onSelectDay }: MonthlyCarouselPro
   const previousMonth = addMonths(currentMonth, -1);
   const nextMonth = addMonths(currentMonth, 1);
   const days = getMonthDays(currentMonth.getFullYear(), currentMonth.getMonth());
+
+  // Land at the far edge of the new month so scrolling feels continuous:
+  // arriving from the next month (scrolled down into it) starts at its top,
+  // arriving from the previous month (scrolled up into it) starts at its bottom.
+  useLayoutEffect(() => {
+    const el = contentRef.current;
+    if (!el) return;
+    if (direction < 0) {
+      el.scrollTop = el.scrollHeight - el.clientHeight;
+    } else if (direction > 0) {
+      el.scrollTop = 0;
+    }
+  }, [currentMonth, direction]);
 
   function goTo(delta: -1 | 1) {
     if (lockedRef.current) return;
