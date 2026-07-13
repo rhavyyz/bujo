@@ -1,0 +1,41 @@
+export function toISODate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+export function addDays(date: Date, amount: number): Date {
+  const result = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  result.setDate(result.getDate() + amount);
+  return result;
+}
+
+export function addMonths(date: Date, amount: number): Date {
+  return new Date(date.getFullYear(), date.getMonth() + amount, 1);
+}
+
+export function getMonthDays(year: number, month: number): Date[] {
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  return Array.from({ length: daysInMonth }, (_, index) => new Date(year, month, index + 1));
+}
+
+export function isSameDay(a: Date, b: Date): boolean {
+  return toISODate(a) === toISODate(b);
+}
+
+const WEEKDAY_FORMATTER = new Intl.DateTimeFormat("en-US", { weekday: "short" });
+const MONTH_DAY_FORMATTER = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
+const MONTH_YEAR_FORMATTER = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" });
+
+export function formatWeekday(date: Date): string {
+  return WEEKDAY_FORMATTER.format(date);
+}
+
+export function formatDayLabel(date: Date): string {
+  return `${formatWeekday(date)}, ${MONTH_DAY_FORMATTER.format(date)}`;
+}
+
+export function formatMonthLabel(date: Date): string {
+  return MONTH_YEAR_FORMATTER.format(date);
+}
