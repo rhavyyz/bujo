@@ -32,7 +32,7 @@ export function MonthlyCarousel({ selectedDay, onSelectDay }: MonthlyCarouselPro
   const [currentMonth, setCurrentMonth] = useState(() => startOfMonth(new Date()));
   const contentRef = useRef<HTMLDivElement>(null);
   const lockedRef = useRef(false);
-  const directionRef = useRef(0);
+  const [direction, setDirection] = useState(0);
 
   const previousMonth = addMonths(currentMonth, -1);
   const nextMonth = addMonths(currentMonth, 1);
@@ -41,7 +41,7 @@ export function MonthlyCarousel({ selectedDay, onSelectDay }: MonthlyCarouselPro
   function goTo(delta: -1 | 1) {
     if (lockedRef.current) return;
     lockedRef.current = true;
-    directionRef.current = delta;
+    setDirection(delta);
     setCurrentMonth((month) => addMonths(month, delta));
     window.setTimeout(() => {
       lockedRef.current = false;
@@ -72,10 +72,10 @@ export function MonthlyCarousel({ selectedDay, onSelectDay }: MonthlyCarouselPro
         onClick={() => goTo(-1)}
       />
       <div ref={contentRef} onWheel={handleWheel} className="flex-1 overflow-y-auto px-4 py-3">
-        <AnimatePresence initial={false} custom={directionRef.current} mode="popLayout">
+        <AnimatePresence initial={false} custom={direction} mode="popLayout">
           <motion.div
             key={toISODate(currentMonth)}
-            custom={directionRef.current}
+            custom={direction}
             variants={slideVariants}
             initial="enter"
             animate="center"

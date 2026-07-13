@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { addDays, formatDayLabel, isSameDay, toISODate } from "@/lib/date";
 import { getEntriesForDate } from "@/lib/entries";
@@ -21,7 +21,7 @@ const slideVariants = {
 export function DailyCarousel({ currentDay, onChangeDay }: DailyCarouselProps) {
   const contentRef = useRef<HTMLDivElement>(null);
   const lockedRef = useRef(false);
-  const directionRef = useRef(0);
+  const [direction, setDirection] = useState(0);
 
   const previousDay = addDays(currentDay, -1);
   const nextDay = addDays(currentDay, 1);
@@ -31,7 +31,7 @@ export function DailyCarousel({ currentDay, onChangeDay }: DailyCarouselProps) {
   function goTo(delta: -1 | 1) {
     if (lockedRef.current) return;
     lockedRef.current = true;
-    directionRef.current = delta;
+    setDirection(delta);
     onChangeDay(addDays(currentDay, delta));
     window.setTimeout(() => {
       lockedRef.current = false;
@@ -62,10 +62,10 @@ export function DailyCarousel({ currentDay, onChangeDay }: DailyCarouselProps) {
         onClick={() => goTo(-1)}
       />
       <div ref={contentRef} onWheel={handleWheel} className="flex-1 overflow-y-auto px-6 py-4">
-        <AnimatePresence initial={false} custom={directionRef.current} mode="popLayout">
+        <AnimatePresence initial={false} custom={direction} mode="popLayout">
           <motion.div
             key={toISODate(currentDay)}
-            custom={directionRef.current}
+            custom={direction}
             variants={slideVariants}
             initial="enter"
             animate="center"
