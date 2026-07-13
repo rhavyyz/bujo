@@ -1,0 +1,11 @@
+export function ContentHeader({ title, subtitle }: { title: string; subtitle?: string }) {
+  return (
+    <header className="flex h-12 shrink-0 items-center justify-between border-b border-border px-6">
+      <div className="flex items-baseline gap-2">
+        <h1 className="font-bold text-foreground">{title}</h1>
+        {subtitle && <span className="label-sm">{subtitle}</span>}
+      </div>
+      <div />
+    </header>
+  );
+}
