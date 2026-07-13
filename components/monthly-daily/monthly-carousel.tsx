@@ -17,10 +17,8 @@ interface MonthlyCarouselProps {
   selectedDay: Date;
   onSelectDay: (date: Date) => void;
   getEntriesForDate: (date: Date) => Entry[];
-}
-
-function startOfMonth(date: Date): Date {
-  return new Date(date.getFullYear(), date.getMonth(), 1);
+  currentMonth: Date;
+  onChangeMonth: (date: Date) => void;
 }
 
 const slideVariants = {
@@ -29,11 +27,36 @@ const slideVariants = {
   exit: (direction: number) => ({ y: direction >= 0 ? -24 : 24, opacity: 0 }),
 };
 
-export function MonthlyCarousel({ selectedDay, onSelectDay, getEntriesForDate }: MonthlyCarouselProps) {
-  const [currentMonth, setCurrentMonth] = useState(() => startOfMonth(new Date()));
+function monthIndex(date: Date): number {
+  return date.getFullYear() * 12 + date.getMonth();
+}
+
+export function MonthlyCarousel({
+  selectedDay,
+  onSelectDay,
+  getEntriesForDate,
+  currentMonth,
+  onChangeMonth,
+}: MonthlyCarouselProps) {
   const contentRef = useRef<HTMLDivElement>(null);
   const lockedRef = useRef(false);
   const [direction, setDirection] = useState(0);
+  const [trackedMonth, setTrackedMonth] = useState(currentMonth);
+
+  // Derive the slide direction from how currentMonth actually changed, computed
+  // during render (not in an effect) so it's correct in the very same render
+  // that mounts the new month's content — reading it a render late (via an
+  // effect) would reintroduce the stale-direction animation bug this app hit
+  // once before. A ±1 month change (this component's own scroll/peek
+  // navigation, via goTo below) animates as a slide; any other change (a
+  // header-triggered jump to an arbitrary month) computes direction 0, which
+  // this component treats as "snap, no slide, scroll to top" — see the
+  // useLayoutEffect below.
+  if (monthIndex(trackedMonth) !== monthIndex(currentMonth)) {
+    const diff = monthIndex(currentMonth) - monthIndex(trackedMonth);
+    setDirection(diff === 1 ? 1 : diff === -1 ? -1 : 0);
+    setTrackedMonth(currentMonth);
+  }
 
   const previousMonth = addMonths(currentMonth, -1);
   const nextMonth = addMonths(currentMonth, 1);
@@ -41,13 +64,15 @@ export function MonthlyCarousel({ selectedDay, onSelectDay, getEntriesForDate }:
 
   // Land at the far edge of the new month so scrolling feels continuous:
   // arriving from the next month (scrolled down into it) starts at its top,
-  // arriving from the previous month (scrolled up into it) starts at its bottom.
+  // arriving from the previous month (scrolled up into it) starts at its
+  // bottom. A header-triggered jump (direction 0) also resets to the top,
+  // same as the "next month" case.
   useLayoutEffect(() => {
     const el = contentRef.current;
     if (!el) return;
     if (direction < 0) {
       el.scrollTop = el.scrollHeight - el.clientHeight;
-    } else if (direction > 0) {
+    } else {
       el.scrollTop = 0;
     }
   }, [currentMonth, direction]);
@@ -55,8 +80,7 @@ export function MonthlyCarousel({ selectedDay, onSelectDay, getEntriesForDate }:
   function goTo(delta: -1 | 1) {
     if (lockedRef.current) return;
     lockedRef.current = true;
-    setDirection(delta);
-    setCurrentMonth((month) => addMonths(month, delta));
+    onChangeMonth(addMonths(currentMonth, delta));
     window.setTimeout(() => {
       lockedRef.current = false;
     }, 400);
