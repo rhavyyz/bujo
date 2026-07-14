@@ -142,7 +142,9 @@ function EntryRow({
             alert && "text-white"
           )}
         >
-          {entry.time && <span className="mr-2 text-text-tertiary">{entry.time}</span>}
+          {entry.time && (
+            <span className={cn("mr-2 text-text-tertiary", alert && "text-white")}>{entry.time}</span>
+          )}
           {entry.text}
         </span>
       )}
