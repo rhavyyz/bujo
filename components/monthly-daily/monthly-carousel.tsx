@@ -12,7 +12,6 @@ import {
 import type { Entry } from "@/lib/entries";
 import { MonthDayRow } from "@/components/monthly-daily/month-day-row";
 import { PeekLabel } from "@/components/monthly-daily/peek-label";
-import { cn } from "@/lib/utils";
 
 interface MonthlyCarouselProps {
   selectedDay: Date;
@@ -20,7 +19,6 @@ interface MonthlyCarouselProps {
   getEntriesForDate: (date: Date) => Entry[];
   currentMonth: Date;
   onChangeMonth: (date: Date) => void;
-  hideBorder?: boolean;
 }
 
 const slideVariants = {
@@ -39,7 +37,6 @@ export function MonthlyCarousel({
   getEntriesForDate,
   currentMonth,
   onChangeMonth,
-  hideBorder = false,
 }: MonthlyCarouselProps) {
   const contentRef = useRef<HTMLDivElement>(null);
   const lockedRef = useRef(false);
@@ -106,7 +103,7 @@ export function MonthlyCarousel({
   }
 
   return (
-    <div className={cn("flex flex-1 flex-col overflow-hidden", !hideBorder && "border-r border-border")}>
+    <div className="flex flex-1 flex-col overflow-hidden border-r border-border">
       <PeekLabel
         position="top"
         label={`↑ ${formatMonthLabel(previousMonth)}`}

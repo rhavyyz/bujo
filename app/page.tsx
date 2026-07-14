@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { Calendar } from "lucide-react";
 import { addMonths } from "@/lib/date";
 import { ContentHeader } from "@/components/content-header";
@@ -15,13 +16,25 @@ function startOfMonth(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), 1);
 }
 
+const paneSlideVariants = {
+  enter: (direction: number) => ({ x: direction >= 0 ? 24 : -24, opacity: 0 }),
+  center: { x: 0, opacity: 1 },
+  exit: (direction: number) => ({ x: direction >= 0 ? -24 : 24, opacity: 0 }),
+};
+
 export default function MonthlyDailyLogPage() {
   const [currentDay, setCurrentDay] = useState(() => new Date());
   const [currentMonth, setCurrentMonth] = useState(() => startOfMonth(new Date()));
   const [monthPickerOpen, setMonthPickerOpen] = useState(false);
   const [showFutureLog, setShowFutureLog] = useState(false);
+  const [futureLogDirection, setFutureLogDirection] = useState(0);
   const [futureLogMonth, setFutureLogMonth] = useState(() => addMonths(startOfMonth(new Date()), 1));
   const entries = useEntries();
+
+  function toggleFutureLog(nextValue: boolean) {
+    setFutureLogDirection(nextValue ? 1 : -1);
+    setShowFutureLog(nextValue);
+  }
 
   return (
     <main className="flex flex-1 flex-col overflow-hidden">
@@ -46,51 +59,72 @@ export default function MonthlyDailyLogPage() {
           </Popover>
         }
       />
-      <div className="relative flex flex-1 overflow-hidden">
-        {showFutureLog ? (
-          <MonthlyCarousel
-            key="future-log"
-            selectedDay={currentDay}
-            onSelectDay={(day) => {
-              setCurrentDay(day);
-              setShowFutureLog(false);
-            }}
-            getEntriesForDate={entries.getEntriesForDate}
-            currentMonth={futureLogMonth}
-            onChangeMonth={setFutureLogMonth}
-            hideBorder
-          />
-        ) : (
-          <>
-            <MonthlyCarousel
-              key="monthly-pane"
-              selectedDay={currentDay}
-              onSelectDay={setCurrentDay}
-              getEntriesForDate={entries.getEntriesForDate}
-              currentMonth={currentMonth}
-              onChangeMonth={setCurrentMonth}
-            />
-            <DailyCarousel
-              currentDay={currentDay}
-              onChangeDay={setCurrentDay}
-              getEntriesForDate={entries.getEntriesForDate}
-              onAddEntry={entries.addEntry}
-              onUpdateText={entries.updateEntryText}
-              onUpdateTime={entries.updateEntryTime}
-              onToggleDone={entries.toggleDone}
-              onMigrate={entries.migrateEntry}
-              onDelete={entries.deleteEntry}
-            />
-          </>
-        )}
-        <button
-          type="button"
-          onClick={() => setShowFutureLog((value) => !value)}
-          aria-label={showFutureLog ? "Back to Monthly/Daily Log" : "Go to Future Log"}
-          className="absolute top-1/2 left-1/2 z-10 flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background text-foreground shadow-sm hover:bg-accent"
-        >
-          {showFutureLog ? "‹" : "›"}
-        </button>
+      <div className="flex flex-1 overflow-hidden">
+        <div className="relative flex flex-1 flex-col overflow-hidden">
+          <AnimatePresence initial={false} custom={futureLogDirection} mode="popLayout">
+            {showFutureLog ? (
+              <motion.div
+                key="future-log"
+                custom={futureLogDirection}
+                variants={paneSlideVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.2 }}
+                className="flex flex-1 flex-col overflow-hidden"
+              >
+                <MonthlyCarousel
+                  selectedDay={currentDay}
+                  onSelectDay={(day) => {
+                    setCurrentDay(day);
+                    toggleFutureLog(false);
+                  }}
+                  getEntriesForDate={entries.getEntriesForDate}
+                  currentMonth={futureLogMonth}
+                  onChangeMonth={setFutureLogMonth}
+                />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="monthly-pane"
+                custom={futureLogDirection}
+                variants={paneSlideVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.2 }}
+                className="flex flex-1 flex-col overflow-hidden"
+              >
+                <MonthlyCarousel
+                  selectedDay={currentDay}
+                  onSelectDay={setCurrentDay}
+                  getEntriesForDate={entries.getEntriesForDate}
+                  currentMonth={currentMonth}
+                  onChangeMonth={setCurrentMonth}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
+          <button
+            type="button"
+            onClick={() => toggleFutureLog(!showFutureLog)}
+            aria-label={showFutureLog ? "Back to Monthly Log" : "Go to Future Log"}
+            className="absolute top-1/2 right-0 z-10 flex size-8 translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background text-foreground shadow-sm hover:bg-accent"
+          >
+            {showFutureLog ? "‹" : "›"}
+          </button>
+        </div>
+        <DailyCarousel
+          currentDay={currentDay}
+          onChangeDay={setCurrentDay}
+          getEntriesForDate={entries.getEntriesForDate}
+          onAddEntry={entries.addEntry}
+          onUpdateText={entries.updateEntryText}
+          onUpdateTime={entries.updateEntryTime}
+          onToggleDone={entries.toggleDone}
+          onMigrate={entries.migrateEntry}
+          onDelete={entries.deleteEntry}
+        />
       </div>
     </main>
   );
