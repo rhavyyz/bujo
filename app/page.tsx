@@ -22,6 +22,12 @@ const paneSlideVariants = {
   exit: (direction: number) => ({ x: direction >= 0 ? -24 : 24, opacity: 0 }),
 };
 
+const titleSlideVariants = {
+  enter: (direction: number) => ({ x: direction >= 0 ? 12 : -12, opacity: 0 }),
+  center: { x: 0, opacity: 1 },
+  exit: (direction: number) => ({ x: direction >= 0 ? -12 : 12, opacity: 0 }),
+};
+
 export default function MonthlyDailyLogPage() {
   const [currentDay, setCurrentDay] = useState(() => new Date());
   const [currentMonth, setCurrentMonth] = useState(() => startOfMonth(new Date()));
@@ -39,7 +45,25 @@ export default function MonthlyDailyLogPage() {
   return (
     <main className="flex flex-1 flex-col overflow-hidden">
       <ContentHeader
-        title="Monthly/Daily Log"
+        title={
+          <span className="inline-flex overflow-hidden">
+            <AnimatePresence initial={false} custom={futureLogDirection} mode="popLayout">
+              <motion.span
+                key={showFutureLog ? "future" : "monthly"}
+                custom={futureLogDirection}
+                variants={titleSlideVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.2 }}
+                className="inline-block"
+              >
+                {showFutureLog ? "Future" : "Monthly"}
+              </motion.span>
+            </AnimatePresence>
+            /Daily Log
+          </span>
+        }
         actions={
           <Popover open={monthPickerOpen} onOpenChange={setMonthPickerOpen}>
             <PopoverTrigger asChild>
@@ -59,8 +83,8 @@ export default function MonthlyDailyLogPage() {
           </Popover>
         }
       />
-      <div className="flex flex-1 overflow-hidden">
-        <div className="relative flex flex-1 flex-col overflow-hidden">
+      <div className="relative flex flex-1 overflow-hidden">
+        <div className="flex flex-1 flex-col overflow-hidden">
           <AnimatePresence initial={false} custom={futureLogDirection} mode="popLayout">
             {showFutureLog ? (
               <motion.div
@@ -105,15 +129,15 @@ export default function MonthlyDailyLogPage() {
               </motion.div>
             )}
           </AnimatePresence>
-          <button
-            type="button"
-            onClick={() => toggleFutureLog(!showFutureLog)}
-            aria-label={showFutureLog ? "Back to Monthly Log" : "Go to Future Log"}
-            className="absolute top-1/2 right-0 z-10 flex size-8 translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background text-foreground shadow-sm hover:bg-accent"
-          >
-            {showFutureLog ? "‹" : "›"}
-          </button>
         </div>
+        <button
+          type="button"
+          onClick={() => toggleFutureLog(!showFutureLog)}
+          aria-label={showFutureLog ? "Back to Monthly Log" : "Go to Future Log"}
+          className="absolute top-1/2 left-1/2 z-10 flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background text-foreground shadow-sm hover:bg-accent"
+        >
+          {showFutureLog ? "‹" : "›"}
+        </button>
         <DailyCarousel
           currentDay={currentDay}
           onChangeDay={setCurrentDay}
