@@ -66,6 +66,8 @@ function EntryRow({
   const [draftText, setDraftText] = useState(entry.text);
   const [draftTime, setDraftTime] = useState(entry.time ?? "");
   const editable = entry.status !== "migrated";
+  const jumpCount = entry.status === "migrated" ? 0 : (entry.jumpCount ?? 0);
+  const alert = jumpCount >= 4;
 
   function commit() {
     const trimmed = draftText.trim();
@@ -91,7 +93,12 @@ function EntryRow({
   }
 
   return (
-    <li className="group flex items-baseline gap-2 px-1 py-0.5">
+    <li
+      className={cn(
+        "group relative flex items-baseline gap-2 rounded-md px-1 py-0.5",
+        alert && "bg-[#b91c1c]"
+      )}
+    >
       <EntryGlyph entry={entry} onToggleDone={onToggleDone} />
       {editing ? (
         <span
@@ -131,7 +138,8 @@ function EntryRow({
           className={cn(
             "min-w-0 flex-1 whitespace-pre-wrap break-words",
             entry.status === "done" && "text-muted-foreground line-through",
-            editable && "cursor-text"
+            editable && "cursor-text",
+            alert && "text-white"
           )}
         >
           {entry.time && <span className="mr-2 text-text-tertiary">{entry.time}</span>}
@@ -139,6 +147,17 @@ function EntryRow({
         </span>
       )}
       {entry.status === "migrated" && <span className="text-text-tertiary">(migrated)</span>}
+      {jumpCount > 0 && (
+        <span
+          aria-label={`Migrated ${jumpCount} time${jumpCount === 1 ? "" : "s"}`}
+          className={cn(
+            "flex size-[17px] shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white transition-transform group-hover:-translate-x-[42px]",
+            alert ? "bg-[#a855f7]" : "bg-[#b91c1c]"
+          )}
+        >
+          {jumpCount}
+        </span>
+      )}
       <EntryRowActions date={date} entry={entry} onMigrate={onMigrate} onDelete={onDelete} />
     </li>
   );

@@ -19,7 +19,7 @@ export function EntryRowActions({ date, entry, onMigrate, onDelete }: EntryRowAc
   const canMigrate = entry.type === "task" && entry.status !== "migrated";
 
   return (
-    <span className="flex shrink-0 items-center gap-1 opacity-0 group-hover:opacity-100">
+    <span className="absolute right-1 flex items-center gap-1 opacity-0 group-hover:opacity-100">
       {canMigrate && (
         <Popover open={migrateOpen} onOpenChange={setMigrateOpen}>
           <PopoverTrigger asChild>
