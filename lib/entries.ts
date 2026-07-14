@@ -9,6 +9,9 @@ export interface Entry {
   status?: EntryStatus;
   text: string;
   time?: string;
+  jumpCount?: number;
+  migratedToId?: string;
+  migratedToDate?: string;
 }
 
 export type EntriesByDate = Record<string, Entry[]>;
@@ -97,14 +100,25 @@ export function migrateEntry(
     return data;
   }
 
-  const migratedOriginal: Entry = { ...original, status: "migrated" };
+  const toKey = toISODate(toDate);
+  const copy: Entry = {
+    ...original,
+    id: crypto.randomUUID(),
+    status: "open",
+    jumpCount: (original.jumpCount ?? 0) + 1,
+  };
+
+  const migratedOriginal: Entry = {
+    ...original,
+    status: "migrated",
+    migratedToId: copy.id,
+    migratedToDate: toKey,
+  };
   const afterFrom: EntriesByDate = {
     ...data,
     [fromKey]: source.map((entry) => (entry.id === id ? migratedOriginal : entry)),
   };
 
-  const toKey = toISODate(toDate);
-  const copy: Entry = { ...original, id: crypto.randomUUID(), status: "open" };
   const existingTarget = afterFrom[toKey] ?? [];
   return { ...afterFrom, [toKey]: [...existingTarget, copy] };
 }

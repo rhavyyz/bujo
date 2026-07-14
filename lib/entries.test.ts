@@ -144,6 +144,33 @@ describe("migrateEntry", () => {
     const result = migrateEntry(onceMigrated, day, id, otherDay);
     expect(getEntriesForDate(result, otherDay)).toHaveLength(1);
   });
+
+  it("sets jumpCount to 1 on the copy when migrating an entry with no prior jumps", () => {
+    const data = addEntry({}, day, { type: "task", text: "Task" });
+    const id = getEntriesForDate(data, day)[0].id;
+    const result = migrateEntry(data, day, id, otherDay);
+    expect(getEntriesForDate(result, otherDay)[0].jumpCount).toBe(1);
+  });
+
+  it("carries the jump count forward across repeated migrations", () => {
+    const thirdDay = new Date(2026, 6, 14);
+    const data = addEntry({}, day, { type: "task", text: "Task" });
+    const id = getEntriesForDate(data, day)[0].id;
+    const onceMigrated = migrateEntry(data, day, id, otherDay);
+    const copyId = getEntriesForDate(onceMigrated, otherDay)[0].id;
+    const twiceMigrated = migrateEntry(onceMigrated, otherDay, copyId, thirdDay);
+    expect(getEntriesForDate(twiceMigrated, thirdDay)[0].jumpCount).toBe(2);
+  });
+
+  it("sets migratedToId and migratedToDate on the original when migrated", () => {
+    const data = addEntry({}, day, { type: "task", text: "Task" });
+    const id = getEntriesForDate(data, day)[0].id;
+    const result = migrateEntry(data, day, id, otherDay);
+    const original = getEntriesForDate(result, day)[0];
+    const copy = getEntriesForDate(result, otherDay)[0];
+    expect(original.migratedToId).toBe(copy.id);
+    expect(original.migratedToDate).toBe("2026-07-13");
+  });
 });
 
 describe("deleteEntry", () => {
