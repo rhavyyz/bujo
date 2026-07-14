@@ -48,7 +48,7 @@ export default function MonthlyDailyLogPage() {
   }
 
   return (
-    <main className="flex flex-1 flex-col overflow-hidden">
+    <main className="relative flex flex-1 flex-col">
       <ContentHeader
         title={
           <span className="inline-flex overflow-hidden">
@@ -88,81 +88,81 @@ export default function MonthlyDailyLogPage() {
           </Popover>
         }
       />
-      <div className="relative flex flex-1 overflow-hidden">
+      <div className="flex flex-1 overflow-hidden">
         <div className="flex flex-1 flex-col overflow-hidden">
-          <AnimatePresence initial={false} custom={futureLogDirection} mode="popLayout">
-            {showFutureLog ? (
-              <motion.div
-                key="future-log"
-                custom={futureLogDirection}
-                variants={paneSlideVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{ duration: 0.2 }}
-                className="flex flex-1 flex-col overflow-hidden"
-              >
-                <MonthlyCarousel
-                  selectedDay={currentDay}
-                  onSelectDay={(day) => {
-                    setCurrentDay(day);
-                    closeFutureLog();
-                  }}
-                  getEntriesForDate={entries.getEntriesForDate}
-                  currentMonth={futureLogMonth}
-                  onChangeMonth={setFutureLogMonth}
-                />
-              </motion.div>
-            ) : (
-              <motion.div
-                key="monthly-pane"
-                custom={futureLogDirection}
-                variants={paneSlideVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{ duration: 0.2 }}
-                className="flex flex-1 flex-col overflow-hidden"
-              >
-                <MonthlyCarousel
-                  selectedDay={currentDay}
-                  onSelectDay={setCurrentDay}
-                  getEntriesForDate={entries.getEntriesForDate}
-                  currentMonth={currentMonth}
-                  onChangeMonth={setCurrentMonth}
-                />
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-        <button
-          type="button"
-          onClick={() => cycleFutureLog(-1)}
-          aria-label="Show previous view"
-          className="absolute top-1/2 left-2 z-10 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background text-foreground shadow-sm hover:bg-accent"
-        >
-          ‹
-        </button>
-        <button
-          type="button"
-          onClick={() => cycleFutureLog(1)}
-          aria-label="Show next view"
-          className="absolute top-1/2 left-1/2 z-10 flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background text-foreground shadow-sm hover:bg-accent"
-        >
-          ›
-        </button>
-        <DailyCarousel
-          currentDay={currentDay}
-          onChangeDay={setCurrentDay}
-          getEntriesForDate={entries.getEntriesForDate}
-          onAddEntry={entries.addEntry}
-          onUpdateText={entries.updateEntryText}
-          onUpdateTime={entries.updateEntryTime}
-          onToggleDone={entries.toggleDone}
-          onMigrate={entries.migrateEntry}
-          onDelete={entries.deleteEntry}
-        />
+            <AnimatePresence initial={false} custom={futureLogDirection} mode="popLayout">
+              {showFutureLog ? (
+                <motion.div
+                  key="future-log"
+                  custom={futureLogDirection}
+                  variants={paneSlideVariants}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={{ duration: 0.2 }}
+                  className="flex flex-1 flex-col overflow-hidden"
+                >
+                  <MonthlyCarousel
+                    selectedDay={currentDay}
+                    onSelectDay={(day) => {
+                      setCurrentDay(day);
+                      closeFutureLog();
+                    }}
+                    getEntriesForDate={entries.getEntriesForDate}
+                    currentMonth={futureLogMonth}
+                    onChangeMonth={setFutureLogMonth}
+                  />
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="monthly-pane"
+                  custom={futureLogDirection}
+                  variants={paneSlideVariants}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={{ duration: 0.2 }}
+                  className="flex flex-1 flex-col overflow-hidden"
+                >
+                  <MonthlyCarousel
+                    selectedDay={currentDay}
+                    onSelectDay={setCurrentDay}
+                    getEntriesForDate={entries.getEntriesForDate}
+                    currentMonth={currentMonth}
+                    onChangeMonth={setCurrentMonth}
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+          <DailyCarousel
+            currentDay={currentDay}
+            onChangeDay={setCurrentDay}
+            getEntriesForDate={entries.getEntriesForDate}
+            onAddEntry={entries.addEntry}
+            onUpdateText={entries.updateEntryText}
+            onUpdateTime={entries.updateEntryTime}
+            onToggleDone={entries.toggleDone}
+            onMigrate={entries.migrateEntry}
+            onDelete={entries.deleteEntry}
+          />
       </div>
+      <button
+        type="button"
+        onClick={() => cycleFutureLog(-1)}
+        aria-label="Show previous view"
+        className="absolute top-[calc(50%+1.5rem)] left-0 z-10 flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background text-foreground shadow-sm hover:bg-accent"
+      >
+        ‹
+      </button>
+      <button
+        type="button"
+        onClick={() => cycleFutureLog(1)}
+        aria-label="Show next view"
+        className="absolute top-[calc(50%+1.5rem)] left-1/2 z-10 flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background text-foreground shadow-sm hover:bg-accent"
+      >
+        ›
+      </button>
     </main>
   );
 }
