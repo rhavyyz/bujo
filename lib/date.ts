@@ -5,6 +5,11 @@ export function toISODate(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
+export function fromISODate(iso: string): Date {
+  const [year, month, day] = iso.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+
 export function toMonthKey(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");

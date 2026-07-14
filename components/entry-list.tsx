@@ -2,6 +2,7 @@
 
 import { useState, type KeyboardEvent } from "react";
 import { cn } from "@/lib/utils";
+import { formatDayLabel, fromISODate } from "@/lib/date";
 import type { Entry } from "@/lib/entries";
 import { EntryGlyph } from "@/components/entry-glyph";
 import { EntryRowActions } from "@/components/monthly-daily/entry-row-actions";
@@ -14,6 +15,7 @@ interface EntryListProps {
   onUpdateTime: (id: string, time: string | undefined) => void;
   onMigrate: (id: string, toDate: Date) => void;
   onDelete: (id: string) => void;
+  onJumpToEntry: (date: Date) => void;
 }
 
 export function EntryList({
@@ -24,6 +26,7 @@ export function EntryList({
   onUpdateTime,
   onMigrate,
   onDelete,
+  onJumpToEntry,
 }: EntryListProps) {
   return (
     <ul className="flex flex-col gap-1">
@@ -37,6 +40,7 @@ export function EntryList({
           onUpdateTime={(time) => onUpdateTime(entry.id, time)}
           onMigrate={onMigrate}
           onDelete={onDelete}
+          onJumpToEntry={onJumpToEntry}
         />
       ))}
     </ul>
@@ -51,6 +55,7 @@ interface EntryRowProps {
   onUpdateTime: (time: string | undefined) => void;
   onMigrate: (id: string, toDate: Date) => void;
   onDelete: (id: string) => void;
+  onJumpToEntry: (date: Date) => void;
 }
 
 function EntryRow({
@@ -61,6 +66,7 @@ function EntryRow({
   onUpdateTime,
   onMigrate,
   onDelete,
+  onJumpToEntry,
 }: EntryRowProps) {
   const [editing, setEditing] = useState(false);
   const [draftText, setDraftText] = useState(entry.text);
@@ -68,6 +74,7 @@ function EntryRow({
   const editable = entry.status !== "migrated";
   const jumpCount = entry.status === "migrated" ? 0 : (entry.jumpCount ?? 0);
   const alert = jumpCount >= 4;
+  const migratedToDate = entry.migratedToDate;
 
   function commit() {
     const trimmed = draftText.trim();
@@ -148,7 +155,19 @@ function EntryRow({
           {entry.text}
         </span>
       )}
-      {entry.status === "migrated" && <span className="text-text-tertiary">(migrated)</span>}
+      {entry.status === "migrated" && (
+        migratedToDate ? (
+          <button
+            type="button"
+            onClick={() => onJumpToEntry(fromISODate(migratedToDate))}
+            className="text-text-tertiary underline decoration-dotted hover:text-foreground"
+          >
+            (migrated → {formatDayLabel(fromISODate(migratedToDate))})
+          </button>
+        ) : (
+          <span className="text-text-tertiary">(migrated)</span>
+        )
+      )}
       {jumpCount > 0 && (
         <span
           aria-label={`Migrated ${jumpCount} time${jumpCount === 1 ? "" : "s"}`}

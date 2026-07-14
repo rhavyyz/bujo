@@ -12,6 +12,7 @@ interface DailyCarouselProps {
   currentDay: Date;
   onChangeDay: (date: Date) => void;
   onJumpToCurrentDay: () => void;
+  onJumpToEntry: (date: Date) => void;
   getEntriesForDate: (date: Date) => Entry[];
   onAddEntry: (date: Date, input: NewEntryInput) => void;
   onUpdateText: (date: Date, id: string, text: string) => void;
@@ -31,6 +32,7 @@ export function DailyCarousel({
   currentDay,
   onChangeDay,
   onJumpToCurrentDay,
+  onJumpToEntry,
   getEntriesForDate,
   onAddEntry,
   onUpdateText,
@@ -127,6 +129,7 @@ export function DailyCarousel({
                 onUpdateTime={(id, time) => onUpdateTime(currentDay, id, time)}
                 onMigrate={(id, toDate) => onMigrate(currentDay, id, toDate)}
                 onDelete={(id) => onDelete(currentDay, id)}
+                onJumpToEntry={onJumpToEntry}
               />
             ) : (
               <p className="text-text-tertiary">no entries</p>

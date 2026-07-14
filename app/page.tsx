@@ -53,6 +53,12 @@ export default function MonthlyDailyLogPage() {
     setScrollToDayToken((token) => token + 1);
   }
 
+  function jumpToDate(date: Date) {
+    setCurrentDay(date);
+    setCurrentMonth(startOfMonth(date));
+    setScrollToDayToken((token) => token + 1);
+  }
+
   function cycleView(direction: 1 | -1) {
     setViewDirection(direction);
     setView((current) => {
@@ -181,6 +187,7 @@ export default function MonthlyDailyLogPage() {
           currentDay={currentDay}
           onChangeDay={setCurrentDay}
           onJumpToCurrentDay={jumpToCurrentDay}
+          onJumpToEntry={jumpToDate}
           getEntriesForDate={entries.getEntriesForDate}
           onAddEntry={entries.addEntry}
           onUpdateText={entries.updateEntryText}
