@@ -5,10 +5,16 @@ import { AnimatePresence, motion } from "motion/react";
 import { addMonths, formatMonthLabel, toISODate } from "@/lib/date";
 import { PeekLabel } from "@/components/monthly-daily/peek-label";
 
+interface ScrollRequest {
+  token: number;
+  selector: string;
+}
+
 interface MonthCarouselShellProps {
   currentMonth: Date;
   onChangeMonth: (date: Date) => void;
   children: (month: Date) => ReactNode;
+  scrollRequest?: ScrollRequest;
 }
 
 const slideVariants = {
@@ -21,11 +27,17 @@ function monthIndex(date: Date): number {
   return date.getFullYear() * 12 + date.getMonth();
 }
 
-export function MonthCarouselShell({ currentMonth, onChangeMonth, children }: MonthCarouselShellProps) {
+export function MonthCarouselShell({
+  currentMonth,
+  onChangeMonth,
+  children,
+  scrollRequest,
+}: MonthCarouselShellProps) {
   const contentRef = useRef<HTMLDivElement>(null);
   const lockedRef = useRef(false);
   const [direction, setDirection] = useState(0);
   const [trackedMonth, setTrackedMonth] = useState(currentMonth);
+  const lastHandledTokenRef = useRef(scrollRequest?.token);
 
   // Derive the slide direction from how currentMonth actually changed, computed
   // during render (not in an effect) so it's correct in the very same render
@@ -49,16 +61,26 @@ export function MonthCarouselShell({ currentMonth, onChangeMonth, children }: Mo
   // arriving from the next month (scrolled down into it) starts at its top,
   // arriving from the previous month (scrolled up into it) starts at its
   // bottom. A header-triggered jump (direction 0) also resets to the top,
-  // same as the "next month" case.
+  // same as the "next month" case — unless a scrollRequest with a fresh
+  // token is pending, in which case it wins and scrolls straight to its
+  // target element instead (e.g. jumping to the day shown in the daily log).
   useLayoutEffect(() => {
     const el = contentRef.current;
     if (!el) return;
+    if (scrollRequest && scrollRequest.token !== lastHandledTokenRef.current) {
+      lastHandledTokenRef.current = scrollRequest.token;
+      const target = el.querySelector(scrollRequest.selector);
+      if (target) {
+        target.scrollIntoView({ block: "center" });
+        return;
+      }
+    }
     if (direction < 0) {
       el.scrollTop = el.scrollHeight - el.clientHeight;
     } else {
       el.scrollTop = 0;
     }
-  }, [currentMonth, direction]);
+  }, [currentMonth, direction, scrollRequest]);
 
   function goTo(delta: -1 | 1) {
     if (lockedRef.current) return;

@@ -11,6 +11,7 @@ import { PeekLabel } from "@/components/monthly-daily/peek-label";
 interface DailyCarouselProps {
   currentDay: Date;
   onChangeDay: (date: Date) => void;
+  onJumpToCurrentDay: () => void;
   getEntriesForDate: (date: Date) => Entry[];
   onAddEntry: (date: Date, input: NewEntryInput) => void;
   onUpdateText: (date: Date, id: string, text: string) => void;
@@ -29,6 +30,7 @@ const slideVariants = {
 export function DailyCarousel({
   currentDay,
   onChangeDay,
+  onJumpToCurrentDay,
   getEntriesForDate,
   onAddEntry,
   onUpdateText,
@@ -103,10 +105,19 @@ export function DailyCarousel({
             exit="exit"
             transition={{ duration: 0.2 }}
           >
-            <div className="label-sm mb-2">
+            <button
+              type="button"
+              onClick={onJumpToCurrentDay}
+              className="label-sm mb-2 block hover:text-foreground"
+            >
               {formatDayLabel(currentDay)}
-              {isSameDay(currentDay, today) ? " · Today" : ""}
-            </div>
+              {isSameDay(currentDay, today) && (
+                <>
+                  {" · "}
+                  <span className="text-foreground">Today</span>
+                </>
+              )}
+            </button>
             {entries.length > 0 ? (
               <EntryList
                 date={currentDay}

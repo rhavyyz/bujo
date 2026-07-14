@@ -11,6 +11,7 @@ interface MonthlyCarouselProps {
   getEntriesForDate: (date: Date) => Entry[];
   currentMonth: Date;
   onChangeMonth: (date: Date) => void;
+  scrollToDayToken?: number;
 }
 
 export function MonthlyCarousel({
@@ -19,9 +20,14 @@ export function MonthlyCarousel({
   getEntriesForDate,
   currentMonth,
   onChangeMonth,
+  scrollToDayToken,
 }: MonthlyCarouselProps) {
+  const scrollRequest = scrollToDayToken
+    ? { token: scrollToDayToken, selector: `[data-day="${toISODate(selectedDay)}"]` }
+    : undefined;
+
   return (
-    <MonthCarouselShell currentMonth={currentMonth} onChangeMonth={onChangeMonth}>
+    <MonthCarouselShell currentMonth={currentMonth} onChangeMonth={onChangeMonth} scrollRequest={scrollRequest}>
       {(month) => {
         const days = getMonthDays(month.getFullYear(), month.getMonth());
         return (

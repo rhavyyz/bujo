@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { formatWeekday } from "@/lib/date";
+import { formatWeekday, toISODate } from "@/lib/date";
 import type { Entry } from "@/lib/entries";
 import { EntryGlyph } from "@/components/entry-glyph";
 
@@ -16,6 +16,7 @@ export function MonthDayRow({ date, entries, active, onSelect }: MonthDayRowProp
   return (
     <button
       type="button"
+      data-day={toISODate(date)}
       onClick={() => onSelect(date)}
       className={cn(
         "flex w-full items-center gap-2 rounded-md border-l-2 border-transparent px-2 py-1 text-left text-[12px] hover:bg-accent",

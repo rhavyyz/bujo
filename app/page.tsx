@@ -44,8 +44,14 @@ export default function MonthlyDailyLogPage() {
   const [monthPickerOpen, setMonthPickerOpen] = useState(false);
   const [view, setView] = useState<MonthView>("monthly");
   const [viewDirection, setViewDirection] = useState(0);
+  const [scrollToDayToken, setScrollToDayToken] = useState(0);
   const entries = useEntries();
   const collectionNotes = useCollectionNotes();
+
+  function jumpToCurrentDay() {
+    setCurrentMonth(startOfMonth(currentDay));
+    setScrollToDayToken((token) => token + 1);
+  }
 
   function cycleView(direction: 1 | -1) {
     setViewDirection(direction);
@@ -122,6 +128,7 @@ export default function MonthlyDailyLogPage() {
                   getEntriesForDate={entries.getEntriesForDate}
                   currentMonth={currentMonth}
                   onChangeMonth={setCurrentMonth}
+                  scrollToDayToken={scrollToDayToken}
                 />
               </motion.div>
             )}
@@ -145,6 +152,7 @@ export default function MonthlyDailyLogPage() {
                   getEntriesForDate={entries.getEntriesForDate}
                   currentMonth={currentMonth}
                   onChangeMonth={setCurrentMonth}
+                  scrollToDayToken={scrollToDayToken}
                 />
               </motion.div>
             )}
@@ -172,6 +180,7 @@ export default function MonthlyDailyLogPage() {
         <DailyCarousel
           currentDay={currentDay}
           onChangeDay={setCurrentDay}
+          onJumpToCurrentDay={jumpToCurrentDay}
           getEntriesForDate={entries.getEntriesForDate}
           onAddEntry={entries.addEntry}
           onUpdateText={entries.updateEntryText}
