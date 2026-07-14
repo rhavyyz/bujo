@@ -37,9 +37,14 @@ export default function MonthlyDailyLogPage() {
   const [futureLogMonth, setFutureLogMonth] = useState(() => addMonths(startOfMonth(new Date()), 1));
   const entries = useEntries();
 
-  function toggleFutureLog(nextValue: boolean) {
-    setFutureLogDirection(nextValue ? 1 : -1);
-    setShowFutureLog(nextValue);
+  function cycleFutureLog(direction: 1 | -1) {
+    setFutureLogDirection(direction);
+    setShowFutureLog((value) => !value);
+  }
+
+  function closeFutureLog() {
+    setFutureLogDirection(-1);
+    setShowFutureLog(false);
   }
 
   return (
@@ -101,7 +106,7 @@ export default function MonthlyDailyLogPage() {
                   selectedDay={currentDay}
                   onSelectDay={(day) => {
                     setCurrentDay(day);
-                    toggleFutureLog(false);
+                    closeFutureLog();
                   }}
                   getEntriesForDate={entries.getEntriesForDate}
                   currentMonth={futureLogMonth}
@@ -132,11 +137,19 @@ export default function MonthlyDailyLogPage() {
         </div>
         <button
           type="button"
-          onClick={() => toggleFutureLog(!showFutureLog)}
-          aria-label={showFutureLog ? "Back to Monthly Log" : "Go to Future Log"}
+          onClick={() => cycleFutureLog(-1)}
+          aria-label="Show previous view"
+          className="absolute top-1/2 left-2 z-10 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background text-foreground shadow-sm hover:bg-accent"
+        >
+          ‹
+        </button>
+        <button
+          type="button"
+          onClick={() => cycleFutureLog(1)}
+          aria-label="Show next view"
           className="absolute top-1/2 left-1/2 z-10 flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background text-foreground shadow-sm hover:bg-accent"
         >
-          {showFutureLog ? "‹" : "›"}
+          ›
         </button>
         <DailyCarousel
           currentDay={currentDay}
