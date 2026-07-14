@@ -102,7 +102,7 @@ function EntryRow({
   return (
     <li
       className={cn(
-        "group relative flex items-baseline gap-2 rounded-md px-1 py-0.5",
+        "group relative flex items-center gap-2 rounded-md px-1 py-0.5",
         alert && "bg-[#b91c1c]"
       )}
     >
@@ -172,7 +172,7 @@ function EntryRow({
         <span
           aria-label={`Migrated ${jumpCount} time${jumpCount === 1 ? "" : "s"}`}
           className={cn(
-            "flex size-[17px] shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white transition-transform group-hover:-translate-x-[42px]",
+            "flex size-[17px] shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white transition-transform group-hover:-translate-x-[60px]",
             alert ? "bg-[#a855f7]" : "bg-[#b91c1c]"
           )}
         >
