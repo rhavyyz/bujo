@@ -9,6 +9,7 @@ import {
   getMonthDays,
   isSameDay,
   toISODate,
+  toMonthKey,
 } from "./date";
 
 describe("toISODate", () => {
@@ -120,5 +121,19 @@ describe("getCalendarWeeks", () => {
     const weeks = getCalendarWeeks(2026, 6);
     const flat = weeks.flat().filter((cell): cell is Date => cell !== null);
     expect(flat).toHaveLength(31);
+  });
+});
+
+describe("toMonthKey", () => {
+  it("formats a date as YYYY-MM with zero-padding", () => {
+    expect(toMonthKey(new Date(2026, 0, 15))).toBe("2026-01");
+  });
+
+  it("pads single-digit months", () => {
+    expect(toMonthKey(new Date(2026, 6, 1))).toBe("2026-07");
+  });
+
+  it("ignores the day of month", () => {
+    expect(toMonthKey(new Date(2026, 6, 1))).toBe(toMonthKey(new Date(2026, 6, 31)));
   });
 });
