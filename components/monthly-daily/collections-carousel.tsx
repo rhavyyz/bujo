@@ -48,6 +48,12 @@ export function CollectionsCarousel({
   // updates) rather than requestAnimationFrame — a rAF callback fires on the
   // next paint, which is late enough that fast subsequent keystrokes can land
   // before it runs, landing at the wrong position and garbling the typed text.
+  // Deliberately has no dependency array: it must re-check pendingSelectionRef
+  // after every render, since the ref is populated outside React's render
+  // cycle (in event handlers) and cleared back to null here — that null-out
+  // is what actually prevents the infinite-update loop exhaustive-deps warns
+  // about, not a dependency list.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     if (pendingSelectionRef.current !== null && textareaRef.current) {
       // Toolbar buttons steal focus from the textarea on click (default
@@ -57,9 +63,11 @@ export function CollectionsCarousel({
       // restored selection intact. (The Tab-key path already keeps focus on
       // the textarea via preventDefault, so this focus() call is a no-op
       // there.)
+      const { start, end } = pendingSelectionRef.current;
       textareaRef.current.focus();
-      textareaRef.current.selectionStart = pendingSelectionRef.current.start;
-      textareaRef.current.selectionEnd = pendingSelectionRef.current.end;
+      textareaRef.current.selectionStart = start;
+      textareaRef.current.selectionEnd = end;
+      setSelection({ start, end });
       pendingSelectionRef.current = null;
     }
   });
