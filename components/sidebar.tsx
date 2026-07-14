@@ -2,14 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import {
-  BookMarked,
-  CalendarDays,
-  CalendarRange,
-  Layers,
-  PanelLeft,
-  type LucideIcon,
-} from "lucide-react";
+import { CalendarDays, PanelLeft, type LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
@@ -23,14 +16,11 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { label: "Index", href: "#", icon: BookMarked },
-  { label: "Future Log", href: "#", icon: CalendarRange },
   { label: "Monthly/Daily Log", href: "/", icon: CalendarDays },
-  { label: "Collections", href: "#", icon: Layers },
 ];
 
 export function Sidebar() {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(true);
 
   return (
     <aside
