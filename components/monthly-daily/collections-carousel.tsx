@@ -1,8 +1,10 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { formatMonthLabel } from "@/lib/date";
+import { BOLD_MARKER, STRIKETHROUGH_MARKER, toggleMarker } from "@/lib/text-markers";
 import { MonthCarouselShell } from "@/components/monthly-daily/month-carousel-shell";
+import { NotesFormatToolbar } from "@/components/monthly-daily/notes-format-toolbar";
 
 interface CollectionsCarouselProps {
   currentMonth: Date;
@@ -27,20 +29,45 @@ export function CollectionsCarousel({
   onChangeNotes,
 }: CollectionsCarouselProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const pendingCursorRef = useRef<number | null>(null);
+  const pendingSelectionRef = useRef<{ start: number; end: number } | null>(null);
+  const [selection, setSelection] = useState({ start: 0, end: 0 });
+  const [trackedMonth, setTrackedMonth] = useState(currentMonth);
 
-  // Restore the cursor right after a Tab-triggered edit commits. This runs in
-  // useLayoutEffect (synchronously, right after the DOM updates) rather than
-  // requestAnimationFrame — a rAF callback fires on the next paint, which is
-  // late enough that fast subsequent keystrokes can land before it runs,
-  // landing at the wrong position and garbling the typed text.
+  // Reset the tracked selection when the visible month changes (peek/wheel
+  // navigation or a header jump) — computed during render, not in an effect,
+  // so the toolbar never shows a stale "enabled" state left over from the
+  // previous month's selection for even one frame. Mirrors the render-time
+  // state adjustment MonthCarouselShell already uses for its own tracking.
+  if (trackedMonth.getTime() !== currentMonth.getTime()) {
+    setTrackedMonth(currentMonth);
+    setSelection({ start: 0, end: 0 });
+  }
+
+  // Restore the selection right after a toolbar- or Tab-triggered edit
+  // commits. This runs in useLayoutEffect (synchronously, right after the DOM
+  // updates) rather than requestAnimationFrame — a rAF callback fires on the
+  // next paint, which is late enough that fast subsequent keystrokes can land
+  // before it runs, landing at the wrong position and garbling the typed text.
   useLayoutEffect(() => {
-    if (pendingCursorRef.current !== null && textareaRef.current) {
-      textareaRef.current.selectionStart = pendingCursorRef.current;
-      textareaRef.current.selectionEnd = pendingCursorRef.current;
-      pendingCursorRef.current = null;
+    if (pendingSelectionRef.current !== null && textareaRef.current) {
+      // Toolbar buttons steal focus from the textarea on click (default
+      // button behavior), and a still-blurred textarea doesn't durably keep
+      // a selection set on it — Chromium silently collapses it back to
+      // (0, 0) shortly afterward. Refocusing the textarea first keeps the
+      // restored selection intact. (The Tab-key path already keeps focus on
+      // the textarea via preventDefault, so this focus() call is a no-op
+      // there.)
+      textareaRef.current.focus();
+      textareaRef.current.selectionStart = pendingSelectionRef.current.start;
+      textareaRef.current.selectionEnd = pendingSelectionRef.current.end;
+      pendingSelectionRef.current = null;
     }
   });
+
+  function handleTextareaSelect(event: React.SyntheticEvent<HTMLTextAreaElement>) {
+    const el = event.currentTarget;
+    setSelection({ start: el.selectionStart, end: el.selectionEnd });
+  }
 
   // Tab normally moves focus to the next element instead of typing — intercept
   // it and insert a literal tab character at the cursor, like a text editor.
@@ -50,8 +77,16 @@ export function CollectionsCarousel({
     const el = event.currentTarget;
     const { selectionStart, selectionEnd, value } = el;
     const nextValue = `${value.slice(0, selectionStart)}\t${value.slice(selectionEnd)}`;
-    pendingCursorRef.current = selectionStart + 1;
+    pendingSelectionRef.current = { start: selectionStart + 1, end: selectionStart + 1 };
     onChangeNotes(month, nextValue);
+  }
+
+  function applyMarker(month: Date, marker: string) {
+    const el = textareaRef.current;
+    if (!el) return;
+    const result = toggleMarker(el.value, el.selectionStart, el.selectionEnd, marker);
+    pendingSelectionRef.current = { start: result.selectionStart, end: result.selectionEnd };
+    onChangeNotes(month, result.value);
   }
 
   return (
@@ -59,10 +94,16 @@ export function CollectionsCarousel({
       {(month) => (
         <>
           <div className="label-sm mb-2">{formatMonthLabel(month)}</div>
+          <NotesFormatToolbar
+            disabled={selection.end <= selection.start}
+            onToggleBold={() => applyMarker(month, BOLD_MARKER)}
+            onToggleStrikethrough={() => applyMarker(month, STRIKETHROUGH_MARKER)}
+          />
           <textarea
             ref={textareaRef}
             value={getNotesForMonth(month)}
             onChange={(event) => onChangeNotes(month, event.target.value)}
+            onSelect={handleTextareaSelect}
             onWheel={handleTextareaWheel}
             onKeyDown={(event) => handleTextareaKeyDown(event, month)}
             placeholder="Free notes for this month..."
