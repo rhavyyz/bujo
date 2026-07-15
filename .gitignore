@@ -42,3 +42,5 @@ next-env.d.ts
 
 # superpowers scratch state (brainstorm mockups, sdd progress ledger)
 /.superpowers/
+
+.claude
