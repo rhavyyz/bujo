@@ -4,6 +4,7 @@ import { formatMonthLabel, getMonthDays, isSameDay, toISODate } from "@/lib/date
 import type { Entry } from "@/lib/entries";
 import { MonthDayRow } from "@/components/monthly-daily/month-day-row";
 import { MonthCarouselShell } from "@/components/monthly-daily/month-carousel-shell";
+import { MonthJumpButton } from "@/components/monthly-daily/month-jump-button";
 
 interface MonthlyCarouselProps {
   selectedDay: Date;
@@ -32,7 +33,10 @@ export function MonthlyCarousel({
         const days = getMonthDays(month.getFullYear(), month.getMonth());
         return (
           <>
-            <div className="label-sm mb-2">{formatMonthLabel(month)}</div>
+            <div className="mb-2 flex items-center gap-2">
+              <span className="label-sm">{formatMonthLabel(month)}</span>
+              <MonthJumpButton currentMonth={currentMonth} onSelectMonth={onChangeMonth} />
+            </div>
             <div className="flex flex-col">
               {days.map((day) => (
                 <MonthDayRow

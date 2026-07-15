@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { formatMonthLabel } from "@/lib/date";
 import { BOLD_MARKER, STRIKETHROUGH_MARKER, toggleMarker } from "@/lib/text-markers";
 import { MonthCarouselShell } from "@/components/monthly-daily/month-carousel-shell";
+import { MonthJumpButton } from "@/components/monthly-daily/month-jump-button";
 import { NotesFormatToolbar } from "@/components/monthly-daily/notes-format-toolbar";
 
 interface CollectionsCarouselProps {
@@ -101,7 +102,10 @@ export function CollectionsCarousel({
     <MonthCarouselShell currentMonth={currentMonth} onChangeMonth={onChangeMonth}>
       {(month) => (
         <>
-          <div className="label-sm mb-2">{formatMonthLabel(month)}</div>
+          <div className="mb-2 flex items-center gap-2">
+            <span className="label-sm">{formatMonthLabel(month)}</span>
+            <MonthJumpButton currentMonth={currentMonth} onSelectMonth={onChangeMonth} />
+          </div>
           <NotesFormatToolbar
             disabled={selection.end <= selection.start}
             onToggleBold={() => applyMarker(month, BOLD_MARKER)}
