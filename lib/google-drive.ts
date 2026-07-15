@@ -40,7 +40,7 @@ declare global {
           initTokenClient: (config: {
             client_id: string;
             scope: string;
-            callback: (response: { access_token?: string; error?: string }) => void;
+            callback: (response: { access_token?: string; expires_in?: number; error?: string }) => void;
           }) => { requestAccessToken: () => void };
         };
       };
@@ -52,6 +52,7 @@ const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const GIS_SCRIPT_URL = "https://accounts.google.com/gsi/client";
 
 let cachedToken: string | null = null;
+let cachedTokenExpiry = 0;
 let gisLoadPromise: Promise<void> | null = null;
 
 function loadGisScript(): Promise<void> {
@@ -69,14 +70,17 @@ function loadGisScript(): Promise<void> {
     script.src = GIS_SCRIPT_URL;
     script.async = true;
     script.onload = () => resolve();
-    script.onerror = () => reject(new Error("Failed to load Google sign-in script."));
+    script.onerror = () => {
+      gisLoadPromise = null;
+      reject(new Error("Failed to load Google sign-in script."));
+    };
     document.head.appendChild(script);
   });
   return gisLoadPromise;
 }
 
 export async function getAccessToken(clientId: string): Promise<string> {
-  if (cachedToken) return cachedToken;
+  if (cachedToken && Date.now() < cachedTokenExpiry) return cachedToken;
   await loadGisScript();
   return new Promise((resolve, reject) => {
     if (!window.google) {
@@ -92,6 +96,7 @@ export async function getAccessToken(clientId: string): Promise<string> {
           return;
         }
         cachedToken = response.access_token;
+        cachedTokenExpiry = Date.now() + ((response.expires_in ?? 3600) - 60) * 1000;
         resolve(response.access_token);
       },
     });
