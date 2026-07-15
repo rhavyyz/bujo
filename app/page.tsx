@@ -19,7 +19,10 @@ function startOfMonth(date: Date): Date {
 
 type MonthView = "monthly" | "future" | "collections";
 
-const VIEW_ORDER: MonthView[] = ["monthly", "future", "collections"];
+// "future" is intentionally left out of the cycle below — the Future view
+// currently duplicates Monthly with no distinct content, so it's hidden from
+// navigation (and its title) without deleting the view/render branch itself.
+const VIEW_ORDER: MonthView[] = ["monthly", "collections"];
 const VIEW_TITLES: Record<MonthView, string> = {
   monthly: "Monthly",
   future: "Future",
