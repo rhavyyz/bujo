@@ -40,7 +40,8 @@ export function MemorySyncButton({ mode, label, onConfirm }: MemorySyncButtonPro
         onClick={() => setOpen(true)}
         className={cn(
           "overflow-hidden",
-          status === "success" && "bg-[#16a34a] text-white hover:bg-[#16a34a]"
+          status === "success" &&
+            "bg-[#16a34a] text-white hover:bg-[#16a34a] hover:text-white dark:hover:bg-[#16a34a]"
         )}
       >
         <AnimatePresence mode="popLayout" initial={false}>
