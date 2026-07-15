@@ -8,6 +8,8 @@ import { CollectionsCarousel } from "@/components/monthly-daily/collections-caro
 import { DailyCarousel } from "@/components/monthly-daily/daily-carousel";
 import { useEntries } from "@/hooks/use-entries";
 import { useCollectionNotes } from "@/hooks/use-collection-notes";
+import { MemorySyncButton } from "@/components/memory-sync-button";
+import { useMemorySync } from "@/hooks/use-memory-sync";
 
 function startOfMonth(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), 1);
@@ -45,6 +47,12 @@ export default function MonthlyDailyLogPage() {
   const [scrollToDayToken, setScrollToDayToken] = useState(0);
   const entries = useEntries();
   const collectionNotes = useCollectionNotes();
+  const memorySync = useMemorySync({
+    entriesData: entries.data,
+    collectionsData: collectionNotes.data,
+    replaceEntries: entries.replaceAll,
+    replaceCollections: collectionNotes.replaceAll,
+  });
 
   function jumpToCurrentDay() {
     setCurrentMonth(startOfMonth(currentDay));
@@ -92,6 +100,12 @@ export default function MonthlyDailyLogPage() {
             </AnimatePresence>
             /Daily Log
           </span>
+        }
+        actions={
+          <div className="flex items-center gap-2">
+            <MemorySyncButton mode="load" label="Load Memory" onConfirm={memorySync.loadMemory} />
+            <MemorySyncButton mode="save" label="Save Memory" onConfirm={memorySync.saveMemory} />
+          </div>
         }
       />
       <div className="flex flex-1 overflow-hidden">
