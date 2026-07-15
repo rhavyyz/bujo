@@ -54,7 +54,10 @@ export function MiniCalendar({ initialMonth, onSelectDate }: MiniCalendarProps) 
               key={day.getTime()}
               type="button"
               onClick={() => onSelectDate(day)}
-              className={cn("rounded-md py-1 hover:bg-accent", isSameDay(day, today) && "font-bold")}
+              className={cn(
+                "rounded-md py-1",
+                isSameDay(day, today) ? "bg-white font-bold text-background" : "hover:bg-accent"
+              )}
             >
               {day.getDate()}
             </button>

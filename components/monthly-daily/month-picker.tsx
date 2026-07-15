@@ -47,7 +47,10 @@ export function MonthPicker({ currentMonth, onSelectMonth }: MonthPickerProps) {
               key={label}
               type="button"
               onClick={() => onSelectMonth(new Date(displayYear, index, 1))}
-              className={cn("rounded-md py-1.5 hover:bg-accent", isCurrent && "font-bold")}
+              className={cn(
+                "rounded-md py-1.5",
+                isCurrent ? "bg-white font-bold text-background" : "hover:bg-accent"
+              )}
             >
               {label}
             </button>
