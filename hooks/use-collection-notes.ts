@@ -35,5 +35,5 @@ export function useCollectionNotes() {
     setData((current) => ({ ...current, [toMonthKey(month)]: text }));
   }, []);
 
-  return { getNotesForMonth, setNotesForMonth };
+  return { data, replaceAll: setData, getNotesForMonth, setNotesForMonth };
 }

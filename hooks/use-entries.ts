@@ -60,6 +60,8 @@ export function useEntries() {
   }, []);
 
   return {
+    data,
+    replaceAll: setData,
     getEntriesForDate: getForDate,
     addEntry: add,
     updateEntryText: updateText,
