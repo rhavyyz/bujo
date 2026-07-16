@@ -10,9 +10,13 @@ interface MonthDayRowProps {
   onSelect: (date: Date) => void;
 }
 
+function isLowPriority(entry: Entry): boolean {
+  return entry.status === "done" || entry.status === "migrated";
+}
+
 export function MonthDayRow({ date, entries, active, onSelect }: MonthDayRowProps) {
-  const displayEntry = entries.find((entry) => entry.status !== "migrated") ?? entries[0];
-  const allMigrated = displayEntry?.status === "migrated";
+  const displayEntry = entries.find((entry) => !isLowPriority(entry)) ?? entries[0];
+  const allLowPriority = displayEntry ? isLowPriority(displayEntry) : false;
   const moreCount = entries.length > 0 ? entries.length - 1 : 0;
 
   return (
@@ -31,7 +35,7 @@ export function MonthDayRow({ date, entries, active, onSelect }: MonthDayRowProp
       {displayEntry ? (
         <span className="flex min-w-0 items-center gap-1">
           <EntryGlyph entry={displayEntry} />
-          <span className={cn("truncate", allMigrated && "text-text-tertiary")}>
+          <span className={cn("truncate", allLowPriority && "text-text-tertiary")}>
             {displayEntry.text}
           </span>
           {moreCount > 0 && (
