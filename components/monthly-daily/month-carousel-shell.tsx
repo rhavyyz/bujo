@@ -60,27 +60,35 @@ export function MonthCarouselShell({
   // Land at the far edge of the new month so scrolling feels continuous:
   // arriving from the next month (scrolled down into it) starts at its top,
   // arriving from the previous month (scrolled up into it) starts at its
-  // bottom. A header-triggered jump (direction 0) also resets to the top,
-  // same as the "next month" case — unless a scrollRequest with a fresh
-  // token is pending, in which case it wins and scrolls straight to its
-  // target element instead (e.g. jumping to the day shown in the daily log).
+  // bottom. A header-triggered jump (direction 0) also resets to the top.
+  // Deliberately depends only on [currentMonth, direction] — NOT on
+  // scrollRequest. scrollRequest is a fresh object every render once any
+  // jump-to-day has ever fired (its selector embeds the daily log's current
+  // day, which changes on every daily-pane navigation), so depending on the
+  // object itself here would reset this pane's scroll to the top on every
+  // unrelated daily-pane update.
   useLayoutEffect(() => {
     const el = contentRef.current;
     if (!el) return;
-    if (scrollRequest && scrollRequest.token !== lastHandledTokenRef.current) {
-      lastHandledTokenRef.current = scrollRequest.token;
-      const target = el.querySelector(scrollRequest.selector);
-      if (target) {
-        target.scrollIntoView({ block: "center" });
-        return;
-      }
-    }
     if (direction < 0) {
       el.scrollTop = el.scrollHeight - el.clientHeight;
     } else {
       el.scrollTop = 0;
     }
-  }, [currentMonth, direction, scrollRequest]);
+  }, [currentMonth, direction]);
+
+  // Scrolls to a specific element (e.g. the day shown in the daily log) when
+  // a *fresh* scrollRequest token arrives. Separate from the effect above so
+  // a scrollRequest object that's merely a new reference (same token, e.g.
+  // because its selector's embedded day changed) is a no-op here instead of
+  // also re-triggering a month-change scroll reset.
+  useLayoutEffect(() => {
+    const el = contentRef.current;
+    if (!el || !scrollRequest || scrollRequest.token === lastHandledTokenRef.current) return;
+    lastHandledTokenRef.current = scrollRequest.token;
+    const target = el.querySelector(scrollRequest.selector);
+    target?.scrollIntoView({ block: "center" });
+  }, [scrollRequest]);
 
   function goTo(delta: -1 | 1) {
     if (lockedRef.current) return;
