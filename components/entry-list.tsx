@@ -136,7 +136,7 @@ function EntryRow({
         <span
           role="button"
           tabIndex={editable ? 0 : -1}
-          onClick={() => {
+          onDoubleClick={() => {
             if (!editable) return;
             setDraftText(entry.text);
             setDraftTime(entry.time ?? "");
