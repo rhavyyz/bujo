@@ -122,7 +122,7 @@ function EntryRow({
             value={draftText}
             onChange={(event) => setDraftText(event.target.value)}
             onKeyDown={handleFieldKeyDown}
-            className="min-w-0 flex-1 resize-none border-none bg-transparent outline-none"
+            className="max-w-full min-w-0 resize-none border-none bg-transparent outline-none [field-sizing:content]"
           />
           <input
             type="time"
