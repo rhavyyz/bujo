@@ -7,6 +7,7 @@ interface MonthDayRowProps {
   date: Date;
   entries: Entry[];
   active: boolean;
+  isToday: boolean;
   onSelect: (date: Date) => void;
 }
 
@@ -23,7 +24,7 @@ function pickDisplayEntry(entries: Entry[]): Entry | undefined {
   }, undefined);
 }
 
-export function MonthDayRow({ date, entries, active, onSelect }: MonthDayRowProps) {
+export function MonthDayRow({ date, entries, active, isToday, onSelect }: MonthDayRowProps) {
   const displayEntry = pickDisplayEntry(entries);
   const allLowPriority = displayEntry ? isLowPriority(displayEntry) : false;
   const jumpCount = displayEntry && !allLowPriority ? (displayEntry.jumpCount ?? 0) : 0;
@@ -76,6 +77,7 @@ export function MonthDayRow({ date, entries, active, onSelect }: MonthDayRowProp
       ) : (
         <span className="text-text-tertiary">no entries</span>
       )}
+      {isToday && <span className="ml-auto shrink-0 text-foreground">Today</span>}
     </button>
   );
 }

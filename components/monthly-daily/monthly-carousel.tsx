@@ -31,6 +31,7 @@ export function MonthlyCarousel({
     <MonthCarouselShell currentMonth={currentMonth} onChangeMonth={onChangeMonth} scrollRequest={scrollRequest}>
       {(month) => {
         const days = getMonthDays(month.getFullYear(), month.getMonth());
+        const today = new Date();
         return (
           <>
             <div className="mb-2 flex items-center gap-2">
@@ -44,6 +45,7 @@ export function MonthlyCarousel({
                   date={day}
                   entries={getEntriesForDate(day)}
                   active={isSameDay(day, selectedDay)}
+                  isToday={isSameDay(day, today)}
                   onSelect={onSelectDay}
                 />
               ))}
