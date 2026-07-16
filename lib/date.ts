@@ -67,3 +67,11 @@ export function formatDayLabel(date: Date): string {
 export function formatMonthLabel(date: Date): string {
   return MONTH_YEAR_FORMATTER.format(date);
 }
+
+export function formatTime(time: string): string {
+  const [hoursStr, minutesStr] = time.split(":");
+  const hours = Number(hoursStr);
+  const period = hours >= 12 ? "PM" : "AM";
+  const displayHours = hours % 12 === 0 ? 12 : hours % 12;
+  return `${displayHours}:${minutesStr} ${period}`;
+}

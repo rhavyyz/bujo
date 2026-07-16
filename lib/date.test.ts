@@ -4,6 +4,7 @@ import {
   addMonths,
   formatDayLabel,
   formatMonthLabel,
+  formatTime,
   formatWeekday,
   getCalendarWeeks,
   getMonthDays,
@@ -121,6 +122,28 @@ describe("getCalendarWeeks", () => {
     const weeks = getCalendarWeeks(2026, 6);
     const flat = weeks.flat().filter((cell): cell is Date => cell !== null);
     expect(flat).toHaveLength(31);
+  });
+});
+
+describe("formatTime", () => {
+  it("formats a morning time", () => {
+    expect(formatTime("09:05")).toBe("9:05 AM");
+  });
+
+  it("formats midnight as 12 AM", () => {
+    expect(formatTime("00:00")).toBe("12:00 AM");
+  });
+
+  it("formats noon as 12 PM", () => {
+    expect(formatTime("12:00")).toBe("12:00 PM");
+  });
+
+  it("formats an afternoon time", () => {
+    expect(formatTime("13:30")).toBe("1:30 PM");
+  });
+
+  it("formats a time just before midnight", () => {
+    expect(formatTime("23:59")).toBe("11:59 PM");
   });
 });
 

@@ -2,7 +2,7 @@
 
 import { useState, type KeyboardEvent } from "react";
 import { cn } from "@/lib/utils";
-import { formatDayLabel, fromISODate } from "@/lib/date";
+import { formatDayLabel, formatTime, fromISODate } from "@/lib/date";
 import type { Entry } from "@/lib/entries";
 import { EntryGlyph } from "@/components/entry-glyph";
 import { EntryRowActions } from "@/components/monthly-daily/entry-row-actions";
@@ -149,10 +149,12 @@ function EntryRow({
             alert && "text-white"
           )}
         >
-          {entry.time && (
-            <span className={cn("mr-2 text-text-tertiary", alert && "text-white")}>{entry.time}</span>
-          )}
           {entry.text}
+          {entry.time && (
+            <span className={cn("ml-2 text-text-tertiary", alert && "text-white")}>
+              {formatTime(entry.time)}
+            </span>
+          )}
         </span>
       )}
       {entry.status === "migrated" && (
