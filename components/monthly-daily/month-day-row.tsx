@@ -43,7 +43,9 @@ export function MonthDayRow({ date, entries, active, isToday, onSelect }: MonthD
       )}
     >
       <span className={cn("w-11 shrink-0 text-text-tertiary", alert && "text-white")}>
-        {date.getDate()} {formatWeekday(date)}
+        {date.getDate()}
+        <br />
+        {formatWeekday(date)}
       </span>
       {displayEntry ? (
         <span className="flex min-w-0 items-center gap-1">
