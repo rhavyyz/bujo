@@ -11,7 +11,9 @@ interface MonthDayRowProps {
 }
 
 export function MonthDayRow({ date, entries, active, onSelect }: MonthDayRowProps) {
-  const [firstEntry, ...rest] = entries;
+  const displayEntry = entries.find((entry) => entry.status !== "migrated") ?? entries[0];
+  const allMigrated = displayEntry?.status === "migrated";
+  const moreCount = entries.length > 0 ? entries.length - 1 : 0;
 
   return (
     <button
@@ -26,12 +28,14 @@ export function MonthDayRow({ date, entries, active, onSelect }: MonthDayRowProp
       <span className="w-11 shrink-0 text-text-tertiary">
         {date.getDate()} {formatWeekday(date)}
       </span>
-      {firstEntry ? (
+      {displayEntry ? (
         <span className="flex min-w-0 items-center gap-1">
-          <EntryGlyph entry={firstEntry} />
-          <span className="truncate">{firstEntry.text}</span>
-          {rest.length > 0 && (
-            <span className="shrink-0 text-text-tertiary">+{rest.length} more</span>
+          <EntryGlyph entry={displayEntry} />
+          <span className={cn("truncate", allMigrated && "text-text-tertiary")}>
+            {displayEntry.text}
+          </span>
+          {moreCount > 0 && (
+            <span className="shrink-0 text-text-tertiary">+{moreCount} more</span>
           )}
         </span>
       ) : (
