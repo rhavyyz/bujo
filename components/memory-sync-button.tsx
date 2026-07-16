@@ -52,7 +52,7 @@ export function MemorySyncButton({ mode, label, onConfirm }: MemorySyncButtonPro
               initial="enter"
               animate="center"
               exit="exit"
-              transition={{ duration: 0.2 }}
+              transition={{ duration: 0.4 }}
               className="inline-flex items-center"
             >
               <Check className="size-4" />
@@ -64,7 +64,7 @@ export function MemorySyncButton({ mode, label, onConfirm }: MemorySyncButtonPro
               initial="enter"
               animate="center"
               exit="exit"
-              transition={{ duration: 0.2 }}
+              transition={{ duration: 0.4 }}
               className="inline-block"
             >
               {label}
