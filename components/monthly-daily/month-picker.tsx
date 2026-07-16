@@ -16,6 +16,7 @@ const MONTH_LABELS = [
 
 export function MonthPicker({ currentMonth, onSelectMonth }: MonthPickerProps) {
   const [displayYear, setDisplayYear] = useState(() => currentMonth.getFullYear());
+  const today = new Date();
 
   return (
     <div className="w-56 text-[12px]">
@@ -40,8 +41,7 @@ export function MonthPicker({ currentMonth, onSelectMonth }: MonthPickerProps) {
       </div>
       <div className="grid grid-cols-3 gap-1 text-center">
         {MONTH_LABELS.map((label, index) => {
-          const isCurrent =
-            displayYear === currentMonth.getFullYear() && index === currentMonth.getMonth();
+          const isCurrent = displayYear === today.getFullYear() && index === today.getMonth();
           return (
             <button
               key={label}
