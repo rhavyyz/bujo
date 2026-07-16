@@ -41,7 +41,7 @@ export function MonthDayRow({ date, entries, active, onSelect }: MonthDayRowProp
         alert && "bg-[#b91c1c]"
       )}
     >
-      <span className="w-11 shrink-0 text-text-tertiary">
+      <span className={cn("w-11 shrink-0 text-text-tertiary", alert && "text-white")}>
         {date.getDate()} {formatWeekday(date)}
       </span>
       {displayEntry ? (
