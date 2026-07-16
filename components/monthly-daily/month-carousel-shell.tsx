@@ -123,7 +123,7 @@ export function MonthCarouselShell({
             initial="enter"
             animate="center"
             exit="exit"
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.2 }}
             className="flex h-full flex-col"
           >
             {children(currentMonth)}

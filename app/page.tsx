@@ -92,7 +92,7 @@ export default function MonthlyDailyLogPage() {
                 initial="enter"
                 animate="center"
                 exit="exit"
-                transition={{ duration: 0.5 }}
+                transition={{ duration: 0.2 }}
                 className="inline-block"
               >
                 {VIEW_TITLES[view]}
@@ -119,7 +119,7 @@ export default function MonthlyDailyLogPage() {
                 initial="enter"
                 animate="center"
                 exit="exit"
-                transition={{ duration: 0.5 }}
+                transition={{ duration: 0.2 }}
                 className="flex flex-1 flex-col overflow-hidden"
               >
                 <MonthlyCarousel
@@ -140,7 +140,7 @@ export default function MonthlyDailyLogPage() {
                 initial="enter"
                 animate="center"
                 exit="exit"
-                transition={{ duration: 0.5 }}
+                transition={{ duration: 0.2 }}
                 className="flex flex-1 flex-col overflow-hidden"
               >
                 <MonthlyCarousel
@@ -164,7 +164,7 @@ export default function MonthlyDailyLogPage() {
                 initial="enter"
                 animate="center"
                 exit="exit"
-                transition={{ duration: 0.5 }}
+                transition={{ duration: 0.2 }}
                 className="flex flex-1 flex-col overflow-hidden"
               >
                 <CollectionsCarousel
