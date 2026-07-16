@@ -105,7 +105,7 @@ export function DailyCarousel({
             initial="enter"
             animate="center"
             exit="exit"
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.5 }}
           >
             <button
               type="button"
