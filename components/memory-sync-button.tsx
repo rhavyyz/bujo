@@ -39,7 +39,7 @@ export function MemorySyncButton({ mode, label, onConfirm }: MemorySyncButtonPro
         size="sm"
         onClick={() => setOpen(true)}
         className={cn(
-          "overflow-hidden",
+          "min-w-28 cursor-pointer overflow-hidden bg-white text-black hover:bg-white hover:text-black dark:hover:bg-white",
           status === "success" &&
             "bg-[#16a34a] text-white hover:bg-[#16a34a] hover:text-white dark:hover:bg-[#16a34a]"
         )}

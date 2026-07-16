@@ -77,7 +77,10 @@ export function MemorySyncModal({ mode, open, onOpenChange, onConfirm }: MemoryS
           variant="ghost"
           onClick={handleConfirm}
           disabled={url.trim().length === 0 || isLoading}
-          className={cn("w-full font-bold", isError && "text-[#b91c1c] hover:text-[#b91c1c]")}
+          className={cn(
+            "w-full cursor-pointer font-bold bg-white text-black hover:bg-white hover:text-black dark:hover:bg-white",
+            isError && "text-[#b91c1c] hover:text-[#b91c1c]"
+          )}
         >
           {isLoading ? (
             <span className="flex items-center justify-center gap-2">
