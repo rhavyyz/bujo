@@ -109,7 +109,7 @@ function EntryRow({
       <EntryGlyph entry={entry} onToggleDone={onToggleDone} />
       {editing ? (
         <span
-          className="flex min-w-0 flex-1 items-center gap-2"
+          className="flex min-w-0 flex-1 items-center gap-2 pr-[60px]"
           onBlur={(event) => {
             if (!event.currentTarget.contains(event.relatedTarget as Node)) {
               commit();
@@ -129,7 +129,10 @@ function EntryRow({
             value={draftTime}
             onChange={(event) => setDraftTime(event.target.value)}
             onKeyDown={handleFieldKeyDown}
-            className="shrink-0 rounded-md border border-border bg-transparent px-1 py-0.5 text-[11px] text-text-tertiary"
+            className={cn(
+              "shrink-0 rounded-md border border-border bg-transparent px-1 py-0.5 text-[11px] text-text-tertiary",
+              alert && "border-white text-white"
+            )}
           />
         </span>
       ) : (
